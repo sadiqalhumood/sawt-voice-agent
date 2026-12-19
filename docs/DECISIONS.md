@@ -16,3 +16,11 @@
 - Order and complaint IDs are random 6-digit numbers checked for uniqueness in `data/orders.json`; idempotency key = session_id:snapshot_hash.
 - Delivery fees are whole riyals and include VAT, like menu prices.
 - Spoken numbers use Saudi colloquial forms (مية، ميتين، احدعش) with ones before tens; 5+ digit runs are read digit by digit.
+- Instructions in the system prompt are in English (more reliable tool use across models); every caller-facing reply must be Saudi Arabic.
+- The greeting is fixed text (no LLM call) so the first second of the call never depends on the model.
+- A turn is atomic: on LLM failure after retry the state is restored from a checkpoint and a fixed Arabic "please repeat" is spoken. An order written before the failure is safe because a re-confirm hits the same idempotency key.
+- The state block is rebuilt on every tool round, so the model always sees post-tool facts; chat history keeps only the last 10 user/assistant texts (no tool traffic).
+- Duplicate detection is per user turn and only for mutating tools; the duplicate gets the previous result back, marked `duplicate_call_ignored`.
+- After 5 tool rounds the model is called once more without tools to force a spoken reply.
+- `get_quote` builds the Arabic read-back text deterministically; the model reads it instead of composing totals itself.
+- Restaurant name for the demo: مطعم سفرة (fictional).
