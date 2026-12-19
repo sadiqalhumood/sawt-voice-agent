@@ -3,10 +3,11 @@ from __future__ import annotations
 
 import copy
 import json
+import re
 import uuid
 from dataclasses import dataclass, field
 
-from .arabic import normalize_transcript
+from .arabic import normalize_transcript, to_western_digits
 from .data import Catalog
 from .llm import LLMConfigError, LLMError
 from .orders import OrderStore
@@ -16,6 +17,14 @@ from .tools import MUTATING, Tools, load_config, openai_tools
 RESTAURANT = "مطعم سفرة"
 GREETING = f"هلا والله، معك {RESTAURANT}. تبي توصيل ولا استلام من الفرع؟"
 FALLBACK = "المعذرة، ما وضح الصوت عندي. ممكن تعيدها لو سمحت؟"
+SAFE_REPLY = "تمام. تبي تضيف شي ثاني ولا أقرأ لك الطلب؟"
+_NUMBER = re.compile(r"\d+(?:\.\d+)?")
+
+
+def unsupported_numbers(reply: str, evidence: str) -> list[str]:
+    """Numbers the model said that appear nowhere in the state block, tool results or caller text (likely invented)."""
+    known = {float(n) for n in _NUMBER.findall(to_western_digits(evidence))}
+    return [n for n in _NUMBER.findall(to_western_digits(reply)) if float(n) not in known]
 
 SYSTEM_PROMPT = f"""You are the phone ordering agent of {RESTAURANT} (branches in Riyadh and Jeddah).
 Reply ONLY in natural Saudi Arabic, 1-2 short spoken sentences, no lists, markdown or emojis.
@@ -69,6 +78,8 @@ class Agent:
                 resp = self.llm.complete(messages, tools, self.timeout)
                 if not isinstance(resp, dict) or "tool_calls" not in resp:
                     raise LLMError("malformed response")
+                if not resp["tool_calls"] and not (resp.get("content") or "").strip():
+                    raise LLMError("empty reply")  # invalid output: retry, then fall back
                 return resp
             except LLMConfigError:
                 raise
@@ -94,10 +105,24 @@ class Agent:
             for rnd in range(self.max_rounds + 1):
                 last_round = rnd == self.max_rounds
                 messages = ([{"role": "system", "content": self.system_prompt}, {"role": "system", "content": self.state_block()}]
-                            + self.history[-self.history_messages:] + [user_msg] + scratch)
+                            + self.history[-self.history_messages:] + [user_msg]
+                            + [{k: v for k, v in m.items() if k != "guard"} for m in scratch])
                 resp = self._llm(messages, None if last_round else self.tool_specs)
                 if not resp["tool_calls"] or last_round:
                     reply = (resp.get("content") or "").strip()
+                    evidence = " ".join([self.state_block(), user_text]
+                                        + [m["content"] for m in self.history if m["role"] == "user"]
+                                        + [m["content"] for m in scratch if m["role"] == "tool"])
+                    bad = unsupported_numbers(reply, evidence)
+                    if bad and not last_round and not any(m.get("guard") for m in scratch):
+                        self.state.log("number_guard", numbers=bad)
+                        scratch += [{"role": "assistant", "content": reply},
+                                    {"role": "user", "guard": True, "content": f"[system check] Your reply used numbers {bad} that are not in "
+                                     "the STATE block or tool results. Never invent prices or totals: call a tool, or reply without them."}]
+                        continue
+                    if bad:
+                        self.state.log("number_guard_replaced", numbers=bad)
+                        reply = SAFE_REPLY
                     break
                 scratch.append({"role": "assistant", "content": resp.get("content") or None, "tool_calls": [
                     {"id": tc["id"], "type": "function", "function": {"name": tc["name"], "arguments": tc["arguments"]}}

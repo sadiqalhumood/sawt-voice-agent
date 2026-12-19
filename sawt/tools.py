@@ -367,7 +367,7 @@ class Tools:
 
     def _family_addon(self, d: dict) -> dict | None:
         f = self.config.get("features", {}).get("family_addon", {})
-        if not f.get("enabled") or "family_addon" in self.s.offers_made:
+        if not f.get("enabled") or "family_addon" in self.s.offers_made or self.s.complaint or self.s.handoff:
             return None
         fo = f.get("family_option", {})
         is_family = any(l.item_id in f.get("family_item_ids", []) or fo.get("option") in l.selections.get(fo.get("group"), [])

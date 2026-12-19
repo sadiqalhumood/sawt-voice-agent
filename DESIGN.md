@@ -70,7 +70,7 @@ Chat history keeps the last 10 user/assistant texts, with no tool traffic.
 Branch, fee, ETA, unit prices, totals, availability issues and the step are recomputed by `derive()` on every use,
 so changing the area from النرجس to العليا instantly changes branch, fee and ETA, and flags lines unavailable at the
 new branch (they are flagged, never silently deleted). Switching delivery→pickup clears the zone and address, and
-pickup→delivery clears the branch. Every mutating tool returns a `changes` diff (branch/fee/eta/total/lines_flagged)
+pickup→delivery clears the branch. Every journey and basket mutation returns a `changes` diff (branch/fee/eta/total/lines_flagged)
 so the model can tell the caller what changed.
 
 **How are duplicate tool calls and duplicate orders prevented?**
@@ -101,6 +101,11 @@ call; it does not grow with the length of the call.
 - Domain errors (unknown option, too many choices, unavailable item, unknown area) come back with the valid choices.
 - Each LLM call has a 20 s timeout and 1 retry. If both fail, the turn is rolled back to its checkpoint and the
   caller hears a fixed Arabic line ("المعذرة، ما وضح الصوت عندي. ممكن تعيدها لو سمحت؟"). State is unchanged.
+- An empty model reply with no tool calls counts as invalid output (retry, then fallback).
+- **Number guard**: every number in a reply must appear in the STATE block, this turn's tool results or the caller's
+  words. Otherwise the model gets one correction round, and if it still invents a number the reply is replaced with a
+  neutral line ("تمام. تبي تضيف شي ثاني ولا أقرأ لك الطلب؟"). This was added after a local 3B model invented
+  prices.
 - After 5 tool rounds the model is called once without tools, which forces a spoken reply.
 - An empty transcript never reaches the LLM.
 
@@ -113,6 +118,7 @@ call; it does not grow with the length of the call.
 | prices, totals, read-back text, quote hash | phrasing the Arabic reply |
 | order creation and idempotency, complaint/handoff gating | when to ask a clarifying question |
 | spoken numbers (125 → مية وخمسة وعشرين), digit-by-digit IDs | |
+| number guard on replies, offer-once for the add-on (`offers_made`) | |
 
 ## What I'd improve before real customers
 
@@ -122,7 +128,9 @@ call; it does not grow with the length of the call.
    each turn is a complete file.
 3. **Read-back length**: the read-back lists every chosen option, including defaults. Group defaults and say
    "تقدر تغيرها" instead.
-4. **Number understanding**: deterministic parsing of spoken quantities (ثنتين، ثلاث حبات) before the LLM, plus
+4. **Claims without tools**: a weak model can say "أكدت الطلب" without calling `confirm_order` (seen with
+   qwen2.5:3b). Add a guard that blocks confirmation or order-ID wording unless the state has an order ID.
+5. **Number understanding**: deterministic parsing of spoken quantities (ثنتين، ثلاث حبات) before the LLM, plus
    confirmation for large quantities.
-5. **Persistence and concurrency**: SQLite or Postgres instead of a JSON file, plus a real POS integration.
-6. **Safety**: PII handling for addresses, rate limits, and an operator dashboard for handoffs and complaints.
+6. **Persistence and concurrency**: SQLite or Postgres instead of a JSON file, plus a real POS integration.
+7. **Safety**: PII handling for addresses, rate limits, and an operator dashboard for handoffs and complaints.

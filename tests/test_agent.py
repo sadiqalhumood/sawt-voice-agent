@@ -91,3 +91,21 @@ def test_scripted_demo_completes_one_order(tmp_path):
     (order,) = orders.values()
     assert order["total"] == 2 * (18 + 12) + 5 + 9 and order["branch_id"] == "ruh_olaya"
     assert "dup-ignored" in r.stdout
+
+
+def test_invented_price_is_caught_and_corrected(catalog, store):
+    a = make(catalog, store, [say("الكبسة بـ 7 ريال"), say("الكبسة موجودة، تبي حجم عادي ولا كبير؟")])
+    res = a.turn("بكم الكبسة؟")
+    assert res.reply.startswith("الكبسة موجودة")
+    assert "[system check]" in a.llm.calls[1][-1]["content"]
+
+
+def test_invented_price_twice_is_replaced_with_safe_reply(catalog, store):
+    from sawt.agent import SAFE_REPLY
+    a = make(catalog, store, [say("بـ 7 ريال"), say("قلت لك 7 ريال")])
+    assert a.turn("بكم الكبسة؟").reply == SAFE_REPLY
+
+
+def test_numbers_from_tools_are_allowed(catalog, store):
+    a = make(catalog, store, [call(("set_delivery_location", {"area": "حطين"})), say("رسوم التوصيل 12 ريال، والوقت 40 دقيقة")])
+    assert a.turn("وصلوه حطين").reply.startswith("رسوم التوصيل 12")

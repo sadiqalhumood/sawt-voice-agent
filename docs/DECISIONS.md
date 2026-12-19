@@ -34,3 +34,7 @@
 - The add-on is offered from `get_quote` and recorded in `offers_made` the moment it is offered, so a repeat is impossible regardless of what the LLM does.
 - Add-on candidates: large soft drink, then لقيمات sharing if the drink is unavailable at the branch; nothing is offered if a candidate is already in the basket.
 - scripts/compare_configs.py replays evals/cases.json (deterministic tool sequences with expected outcomes) under two configs and prints IMPROVED/REGRESSED.
+- An empty LLM reply with no tool calls is treated as invalid output (retry, then fallback), after qwen2.5:3b returned empty messages.
+- Number guard: numbers in a reply must appear in the state block, tool results or caller text; one correction round, then a neutral reply. Added after qwen2.5:3b invented prices.
+- Local LLM smoke test uses Ollama `qwen2.5:3b` (fits the 8 GB M1). It proves the HTTP/tool-calling path works; it is too weak to complete orders and is not the recommendation.
+- Sample WAVs (2.3 MB) are committed so the demo runs without regenerating; `out/` is gitignored.
