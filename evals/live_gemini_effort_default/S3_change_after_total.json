@@ -1,0 +1,215 @@
+{
+ "id": "S3_change_after_total",
+ "model": "gemini-3.8-flash",
+ "pass": true,
+ "checks": {
+  "service": {
+   "want": "pickup",
+   "got": "pickup",
+   "pass": true
+  },
+  "branch": {
+   "want": "ruh_narjis",
+   "got": "ruh_narjis",
+   "pass": true
+  },
+  "fee": {
+   "want": 0,
+   "got": 0.0,
+   "pass": true
+  },
+  "basket": {
+   "want": [
+    [
+     "sandwiches_01",
+     1
+    ]
+   ],
+   "got": [
+    [
+     "sandwiches_01",
+     1
+    ]
+   ],
+   "pass": true
+  },
+  "total": {
+   "want": 46,
+   "got": 46.0,
+   "pass": true
+  },
+  "order": {
+   "want": true,
+   "got": true,
+   "pass": true
+  }
+ },
+ "guard_events": [],
+ "fallbacks": 0,
+ "max_reply_words": 35,
+ "median_agent_s": 4.56,
+ "turns": [
+  {
+   "caller": "استلام من فرع النرجس",
+   "reply": "تم، استلام من فرع النرجس. تفضل وش تحب تطلب؟",
+   "step": "ordering",
+   "fallback": false,
+   "agent_s": 4.56,
+   "tools": [
+    {
+     "name": "set_intent",
+     "args": {
+      "intent": "order"
+     },
+     "ok": true,
+     "error": null
+    },
+    {
+     "name": "set_service_type",
+     "args": {
+      "service_type": "pickup"
+     },
+     "ok": true,
+     "error": null
+    },
+    {
+     "name": "set_pickup_branch",
+     "args": {
+      "branch": "النرجس"
+     },
+     "ok": true,
+     "error": null
+    }
+   ]
+  },
+  {
+   "caller": "أبي ثنتين برجر لحم كلاسيك وجبة، ولقيمات فردي",
+   "reply": "أضفت لك وجبتين برجر لحم كلاسيك، ولقيمات بحجم فردي. \n\nتحب تضيف أي شيء ثاني؟",
+   "step": "ordering",
+   "fallback": false,
+   "agent_s": 11.26,
+   "tools": [
+    {
+     "name": "search_menu",
+     "args": {
+      "query": "برجر لحم كلاسيك"
+     },
+     "ok": true,
+     "error": null
+    },
+    {
+     "name": "search_menu",
+     "args": {
+      "query": "لقيمات"
+     },
+     "ok": true,
+     "error": null
+    },
+    {
+     "name": "get_item_details",
+     "args": {
+      "item_id": "sandwiches_01"
+     },
+     "ok": true,
+     "error": null
+    },
+    {
+     "name": "get_item_details",
+     "args": {
+      "item_id": "desserts_04"
+     },
+     "ok": true,
+     "error": null
+    },
+    {
+     "name": "add_item",
+     "args": {
+      "selections": [
+       "وجبة مع بطاطس ومشروب"
+      ],
+      "qty": 2,
+      "item_id": "sandwiches_01"
+     },
+     "ok": true,
+     "error": null
+    },
+    {
+     "name": "add_item",
+     "args": {
+      "item_id": "desserts_04",
+      "qty": 1,
+      "selections": [
+       "فردي"
+      ]
+     },
+     "ok": true,
+     "error": null
+    }
+   ]
+  },
+  {
+   "caller": "بس كذا",
+   "reply": "طلبك: وجبتين برجر لحم كلاسيك بـ 92 ريال، وحبة لقيمات فردي بـ 19 ريال، استلام من فرع النرجس.\n\nالمجموع 111 ريال شامل الضريبة، والطلب يجهز خلال 20 دقيقة تقريباً.\n\nأأكد لك الطلب؟",
+   "step": "await_confirmation",
+   "fallback": false,
+   "agent_s": 3.58,
+   "tools": [
+    {
+     "name": "get_quote",
+     "args": {},
+     "ok": true,
+     "error": null
+    }
+   ]
+  },
+  {
+   "caller": "لا، خل البرجر واحد بس وشيل اللقيمات",
+   "reply": "عدّلت لك الطلب:\nصار حبة وحدة برجر لحم كلاسيك (وجبة مع بطاطس ومشروب) بـ 46 ريال، ولغيت اللقيمات.\nاستلام من فرع النرجس.\n\nالمجموع 46 ريال شامل الضريبة، ويجهز خلال 20 دقيقة تقريباً.\n\nأأكد لك الطلب؟",
+   "step": "await_confirmation",
+   "fallback": false,
+   "agent_s": 4.2,
+   "tools": [
+    {
+     "name": "update_item",
+     "args": {
+      "qty": 1,
+      "line_id": 1
+     },
+     "ok": true,
+     "error": null
+    },
+    {
+     "name": "remove_item",
+     "args": {
+      "line_id": 2
+     },
+     "ok": true,
+     "error": null
+    },
+    {
+     "name": "get_quote",
+     "args": {},
+     "ok": true,
+     "error": null
+    }
+   ]
+  },
+  {
+   "caller": "تمام أكد",
+   "reply": "تم تأكيد طلبك بنجاح! \n\nرقم الطلب: 474950\nالوقت المتوقع للتجهيز: حوالي 20 دقيقة في فرع النرجس.\n\nشكراً لتواصلك معنا وبالعافية مقدماً!",
+   "step": "done",
+   "fallback": false,
+   "agent_s": 12.21,
+   "tools": [
+    {
+     "name": "confirm_order",
+     "args": {
+      "quote_id": "8371405204"
+     },
+     "ok": true,
+     "error": null
+    }
+   ]
+  }
+ ]
+}

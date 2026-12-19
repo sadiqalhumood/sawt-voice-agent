@@ -1,0 +1,207 @@
+{
+ "id": "S3_change_after_total",
+ "model": "gemini-3.8-flash",
+ "pass": true,
+ "checks": {
+  "service": {
+   "want": "pickup",
+   "got": "pickup",
+   "pass": true
+  },
+  "branch": {
+   "want": "ruh_narjis",
+   "got": "ruh_narjis",
+   "pass": true
+  },
+  "fee": {
+   "want": 0,
+   "got": 0.0,
+   "pass": true
+  },
+  "basket": {
+   "want": [
+    [
+     "sandwiches_01",
+     1
+    ]
+   ],
+   "got": [
+    [
+     "sandwiches_01",
+     1
+    ]
+   ],
+   "pass": true
+  },
+  "total": {
+   "want": 46,
+   "got": 46.0,
+   "pass": true
+  },
+  "order": {
+   "want": true,
+   "got": true,
+   "pass": true
+  }
+ },
+ "guard_events": [],
+ "fallbacks": 0,
+ "max_reply_words": 34,
+ "median_agent_s": 4.17,
+ "turns": [
+  {
+   "caller": "استلام من فرع النرجس",
+   "reply": "تم، استلام من فرع النرجس. تفضل وش حاب تطلب؟",
+   "step": "ordering",
+   "fallback": false,
+   "agent_s": 3.64,
+   "tools": [
+    {
+     "name": "set_intent",
+     "args": {
+      "intent": "order"
+     },
+     "ok": true,
+     "error": null
+    },
+    {
+     "name": "set_service_type",
+     "args": {
+      "service_type": "pickup"
+     },
+     "ok": true,
+     "error": null
+    },
+    {
+     "name": "set_pickup_branch",
+     "args": {
+      "branch": "فرع النرجس"
+     },
+     "ok": true,
+     "error": null
+    }
+   ]
+  },
+  {
+   "caller": "أبي ثنتين برجر لحم كلاسيك وجبة، ولقيمات فردي",
+   "reply": "أبشر، أضفت لك 2 وجبة برجر لحم كلاسيك، و1 لقيمات فردي.\n\nحاب تضيف شي ثاني، أو هذا كل طلبك؟",
+   "step": "ordering",
+   "fallback": false,
+   "agent_s": 8.8,
+   "tools": [
+    {
+     "name": "search_menu",
+     "args": {
+      "query": "برجر لحم كلاسيك"
+     },
+     "ok": true,
+     "error": null
+    },
+    {
+     "name": "search_menu",
+     "args": {
+      "query": "لقيمات"
+     },
+     "ok": true,
+     "error": null
+    },
+    {
+     "name": "get_item_details",
+     "args": {
+      "item_id": "sandwiches_01"
+     },
+     "ok": true,
+     "error": null
+    },
+    {
+     "name": "add_item",
+     "args": {
+      "qty": 2,
+      "item_id": "sandwiches_01",
+      "selections": [
+       "وجبة"
+      ]
+     },
+     "ok": true,
+     "error": null
+    },
+    {
+     "name": "add_item",
+     "args": {
+      "qty": 1,
+      "selections": [
+       "فردي"
+      ],
+      "item_id": "desserts_04"
+     },
+     "ok": true,
+     "error": null
+    }
+   ]
+  },
+  {
+   "caller": "بس كذا",
+   "reply": "طلبك: 2 برجر لحم كلاسيك (وجبة مع بطاطس ومشروب) بـ 92 ريال، و1 لقيمات (فردي) بـ 19 ريال. استلام من فرع النرجس. المجموع 111 ريال شامل الضريبة، والوقت المتوقع 20 دقيقة. \n\nأأكد لك الطلب؟",
+   "step": "await_confirmation",
+   "fallback": false,
+   "agent_s": 4.06,
+   "tools": [
+    {
+     "name": "get_quote",
+     "args": {},
+     "ok": true,
+     "error": null
+    }
+   ]
+  },
+  {
+   "caller": "لا، خل البرجر واحد بس وشيل اللقيمات",
+   "reply": "عدّلت لك الطلب. صار: 1 برجر لحم كلاسيك (وجبة مع بطاطس ومشروب) بـ 46 ريال، استلام من فرع النرجس. \n\nالمجموع 46 ريال شامل الضريبة، والوقت المتوقع 20 دقيقة. أأكد لك الطلب؟",
+   "step": "await_confirmation",
+   "fallback": false,
+   "agent_s": 4.37,
+   "tools": [
+    {
+     "name": "update_item",
+     "args": {
+      "line_id": 1,
+      "qty": 1
+     },
+     "ok": true,
+     "error": null
+    },
+    {
+     "name": "remove_item",
+     "args": {
+      "line_id": 2
+     },
+     "ok": true,
+     "error": null
+    },
+    {
+     "name": "get_quote",
+     "args": {},
+     "ok": true,
+     "error": null
+    }
+   ]
+  },
+  {
+   "caller": "تمام أكد",
+   "reply": "تم تأكيد طلبك بنجاح! \n\nرقم طلبك: 287994\nالوقت المتوقع للاستلام: 20 دقيقة من فرع النرجس.\n\nشكراً لتواصلك مع سفرة، وبالعافية مقدماً!",
+   "step": "done",
+   "fallback": false,
+   "agent_s": 4.17,
+   "tools": [
+    {
+     "name": "confirm_order",
+     "args": {
+      "quote_id": "8371405204"
+     },
+     "ok": true,
+     "error": null
+    }
+   ]
+  }
+ ]
+}

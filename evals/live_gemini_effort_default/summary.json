@@ -1,0 +1,66 @@
+[
+ {
+  "id": "S1_delivery_to_pickup",
+  "model": "gemini-3.8-flash",
+  "pass": true,
+  "fallbacks": 0,
+  "max_reply_words": 26,
+  "median_agent_s": 6.88
+ },
+ {
+  "id": "S2_location_change_after_items",
+  "model": "gemini-3.8-flash",
+  "pass": true,
+  "fallbacks": 0,
+  "max_reply_words": 35,
+  "median_agent_s": 5.9
+ },
+ {
+  "id": "S3_change_after_total",
+  "model": "gemini-3.8-flash",
+  "pass": true,
+  "fallbacks": 0,
+  "max_reply_words": 35,
+  "median_agent_s": 4.56
+ },
+ {
+  "id": "S4_early_info_and_correction",
+  "model": "gemini-3.8-flash",
+  "pass": true,
+  "fallbacks": 0,
+  "max_reply_words": 36,
+  "median_agent_s": 4.55
+ },
+ {
+  "id": "S5_human_mid_order",
+  "model": "gemini-3.8-flash",
+  "pass": true,
+  "fallbacks": 0,
+  "max_reply_words": 15,
+  "median_agent_s": 4.72
+ },
+ {
+  "id": "S5b_complaint",
+  "model": "gemini-3.8-flash",
+  "pass": true,
+  "fallbacks": 0,
+  "max_reply_words": 22,
+  "median_agent_s": 4.71
+ },
+ {
+  "id": "S6_code_switching",
+  "model": "gemini-3.8-flash",
+  "pass": true,
+  "fallbacks": 0,
+  "max_reply_words": 22,
+  "median_agent_s": 9.84
+ },
+ {
+  "id": "S7_arabic_digits",
+  "model": "gemini-3.8-flash",
+  "pass": true,
+  "fallbacks": 0,
+  "max_reply_words": 12,
+  "median_agent_s": 7.46
+ }
+]

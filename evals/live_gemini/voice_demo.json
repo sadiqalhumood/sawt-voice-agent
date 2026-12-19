@@ -1,0 +1,254 @@
+{
+ "stt": "mlx-whisper:mlx-community/whisper-large-v3-turbo",
+ "tts": "say:Majed",
+ "turns": [
+  {
+   "input": "samples/demo/turn_01.wav",
+   "transcript": "السلام عليكم. أبي أطلب توصيل لحن نرجس.",
+   "reply": "وعليكم السلام ورحمة الله. أبشر، توصيل لحي النرجس. تفضل وش حاب تطلب؟",
+   "audio": "out/voice/reply_01.wav",
+   "tools": [
+    {
+     "name": "set_intent",
+     "args": {
+      "intent": "order"
+     },
+     "ok": true
+    },
+    {
+     "name": "set_service_type",
+     "args": {
+      "service_type": "delivery"
+     },
+     "ok": true
+    },
+    {
+     "name": "set_delivery_location",
+     "args": {
+      "area": "حي النرجس"
+     },
+     "ok": true
+    }
+   ],
+   "step": "ordering",
+   "fallback": false,
+   "stt_s": 3.27,
+   "agent_s": 3.81,
+   "tts_s": 1.05
+  },
+  {
+   "input": "samples/demo/turn_02.wav",
+   "transcript": "أبي ثلاث شاورما، دجاج وجبة بدون صوص، واشكشوكة.",
+   "reply": "أبشر، ضفت لك 3 وجبات شاورما دجاج بدون صوص.\n\nوبالنسبة للشكشوكة، تحب حجمها عادي ولا كبير؟",
+   "audio": "out/voice/reply_02.wav",
+   "tools": [
+    {
+     "name": "search_menu",
+     "args": {
+      "query": "شاورما دجاج"
+     },
+     "ok": true
+    },
+    {
+     "name": "search_menu",
+     "args": {
+      "query": "شكشوكة"
+     },
+     "ok": true
+    },
+    {
+     "name": "get_item_details",
+     "args": {
+      "item_id": "sandwiches_07"
+     },
+     "ok": true
+    },
+    {
+     "name": "get_item_details",
+     "args": {
+      "item_id": "breakfast_01"
+     },
+     "ok": true
+    },
+    {
+     "name": "add_item",
+     "args": {
+      "notes": "بدون صوص",
+      "selections": [
+       "وجبة"
+      ],
+      "qty": 3,
+      "item_id": "sandwiches_07"
+     },
+     "ok": true
+    }
+   ],
+   "step": "ordering",
+   "fallback": false,
+   "stt_s": 1.66,
+   "agent_s": 8.64,
+   "tts_s": 1.06
+  },
+  {
+   "input": "samples/demo/turn_03.wav",
+   "transcript": "لا لا، الشاورما، بسة، والشكشوكة عادي.",
+   "reply": "أبشر، ضفت لك الشكشوكة بحجم عادي.\n\nوبالنسبة للشاورما، تقصد تبيها ساندويتش فقط بدون وجبة، ولا قصدك المشروب بيبسي؟",
+   "audio": "out/voice/reply_03.wav",
+   "tools": [
+    {
+     "name": "search_menu",
+     "args": {
+      "query": "شكشوكة"
+     },
+     "ok": true
+    },
+    {
+     "name": "get_item_details",
+     "args": {
+      "item_id": "sandwiches_07"
+     },
+     "ok": true
+    },
+    {
+     "name": "add_item",
+     "args": {
+      "item_id": "breakfast_01",
+      "qty": 1,
+      "selections": [
+       "عادي"
+      ]
+     },
+     "ok": true
+    }
+   ],
+   "step": "ordering",
+   "fallback": false,
+   "stt_s": 1.59,
+   "agent_s": 19.52,
+   "tts_s": 1.08
+  },
+  {
+   "input": "samples/demo/turn_04.wav",
+   "transcript": "ترى غيرت رأيي، وصلوها على العليا عند بيت أهلي.",
+   "reply": "تم تحويل التوصيل لحي العليا، لكن للأسف الشكشوكة غير متوفرة في فرع العليا.\n\nتحب نستبدلها بصنف ثاني، أو نحذفها من الطلب؟ وبالنسبة للشاورما، قصدك تبيها ساندويتش سادة (بدون وجبة) ولا قصدك المشروب بيبسي؟",
+   "audio": "out/voice/reply_04.wav",
+   "tools": [
+    {
+     "name": "set_delivery_location",
+     "args": {
+      "area": "العليا"
+     },
+     "ok": true
+    }
+   ],
+   "step": "fix_items",
+   "fallback": false,
+   "stt_s": 1.6,
+   "agent_s": 4.65,
+   "tts_s": 1.16
+  },
+  {
+   "input": "samples/demo/turn_05.wav",
+   "transcript": "ايه انشيلها وزيد ميتين صغار.",
+   "reply": "أبشر، حذفت الشكشوكة وضفت لك حبتين مياه معدنية حجم صغير.\n\nوبالنسبة للشاورما، تحبها ساندويتشات بس (بدون وجبة) ولا وجبات زي ما هي؟ وحاب تضيف أي شيء ثاني؟",
+   "audio": "out/voice/reply_05.wav",
+   "tools": [
+    {
+     "name": "remove_item",
+     "args": {
+      "line_id": 2
+     },
+     "ok": true
+    },
+    {
+     "name": "search_menu",
+     "args": {
+      "query": "موية"
+     },
+     "ok": true
+    },
+    {
+     "name": "add_item",
+     "args": {
+      "item_id": "beverages_01",
+      "selections": [
+       "صغير"
+      ],
+      "qty": 2
+     },
+     "ok": true
+    }
+   ],
+   "step": "ordering",
+   "fallback": false,
+   "stt_s": 1.6,
+   "agent_s": 10.17,
+   "tts_s": 1.85
+  },
+  {
+   "input": "samples/demo/turn_06.wav",
+   "transcript": "لا بس كذا.",
+   "reply": "طلبك: 3 وجبات شاورما دجاج (وجبة مع بطاطس ومشروب) بدون صوص، و2 مياه معدنية حجم صغير.\nالتوصيل إلى العليا من فرع العليا، رسوم التوصيل 9 ريال، والمجموع 109 ريال شامل الضريبة، والوقت المتوقع 35 دقيقة.\n\nأأكد لك الطلب؟",
+   "audio": "out/voice/reply_06.wav",
+   "tools": [
+    {
+     "name": "get_quote",
+     "args": {},
+     "ok": true
+    }
+   ],
+   "step": "await_confirmation",
+   "fallback": false,
+   "stt_s": 1.59,
+   "agent_s": 3.74,
+   "tts_s": 1.25
+  },
+  {
+   "input": "samples/demo/turn_07.wav",
+   "transcript": "لحظة، خل المويه وحدة بسة.",
+   "reply": "تم تعديل المويه وصارت حبة واحدة.\n\nطلبك الآن: 3 وجبات شاورما دجاج (وجبة مع بطاطس ومشروب) بدون صوص، وحبة مياه معدنية صغير.\nالتوصيل إلى العليا من فرع العليا، رسوم التوصيل 9 ريال، والمجموع 104 ريال شامل الضريبة، والوقت المتوقع 35 دقيقة.\n\nأأكد لك الطلب؟",
+   "audio": "out/voice/reply_07.wav",
+   "tools": [
+    {
+     "name": "update_item",
+     "args": {
+      "line_id": 3,
+      "qty": 1
+     },
+     "ok": true
+    },
+    {
+     "name": "get_quote",
+     "args": {},
+     "ok": true
+    }
+   ],
+   "step": "await_confirmation",
+   "fallback": false,
+   "stt_s": 1.64,
+   "agent_s": 4.98,
+   "tts_s": 2.27
+  },
+  {
+   "input": "samples/demo/turn_08.wav",
+   "transcript": "تمام، أكد الطلب.",
+   "reply": "تم تأكيد طلبك بنجاح! \n\nرقم الطلب هو **829517**، والمجموع 104 ريال، والوقت المتوقع لوصول الطلب حوالي 35 دقيقة بإذن الله. \n\nشكراً لتواصلك معنا ويومك سعيد!",
+   "audio": "out/voice/reply_08.wav",
+   "tools": [
+    {
+     "name": "confirm_order",
+     "args": {
+      "quote_id": "b007211769"
+     },
+     "ok": true
+    }
+   ],
+   "step": "done",
+   "fallback": false,
+   "stt_s": 1.67,
+   "agent_s": 4.95,
+   "tts_s": 1.42
+  }
+ ],
+ "order_id": "829517"
+}

@@ -1,0 +1,217 @@
+{
+ "id": "S2_location_change_after_items",
+ "model": "gemini-3.8-flash",
+ "pass": true,
+ "checks": {
+  "service": {
+   "want": "delivery",
+   "got": "delivery",
+   "pass": true
+  },
+  "branch": {
+   "want": "ruh_olaya",
+   "got": "ruh_olaya",
+   "pass": true
+  },
+  "fee": {
+   "want": 9,
+   "got": 9.0,
+   "pass": true
+  },
+  "basket": {
+   "want": [
+    [
+     "beverages_09",
+     2
+    ]
+   ],
+   "got": [
+    [
+     "beverages_09",
+     2
+    ]
+   ],
+   "pass": true
+  },
+  "total": {
+   "want": 33,
+   "got": 33.0,
+   "pass": true
+  },
+  "order": {
+   "want": true,
+   "got": true,
+   "pass": true
+  }
+ },
+ "guard_events": [],
+ "fallbacks": 0,
+ "max_reply_words": 35,
+ "median_agent_s": 5.9,
+ "turns": [
+  {
+   "caller": "أبي توصيل للياسمين",
+   "reply": "أبشر، التوصيل للياسمين عن طريق فرع النرجس، والتوصيل بحدود ٣٨ دقيقة وقيمته ١١ ريال.\n\nوش تحب تطلب اليوم؟",
+   "step": "ordering",
+   "fallback": false,
+   "agent_s": 5.9,
+   "tools": [
+    {
+     "name": "set_intent",
+     "args": {
+      "intent": "order"
+     },
+     "ok": true,
+     "error": null
+    },
+    {
+     "name": "set_service_type",
+     "args": {
+      "service_type": "delivery"
+     },
+     "ok": true,
+     "error": null
+    },
+    {
+     "name": "set_delivery_location",
+     "args": {
+      "area": "الياسمين"
+     },
+     "ok": true,
+     "error": null
+    }
+   ]
+  },
+  {
+   "caller": "أبي شكشوكة عادي، وثنتين شاي كرك صغير",
+   "reply": "أبشر، ضفت لك شكشوكة بالحجم العادي مع خبز تميس، وثنتين شاي كرك حجم صغير.\n\nتحب تضيف أي شيء ثاني؟",
+   "step": "ordering",
+   "fallback": false,
+   "agent_s": 10.09,
+   "tools": [
+    {
+     "name": "search_menu",
+     "args": {
+      "query": "شكشوكة"
+     },
+     "ok": true,
+     "error": null
+    },
+    {
+     "name": "search_menu",
+     "args": {
+      "query": "شاي كرك"
+     },
+     "ok": true,
+     "error": null
+    },
+    {
+     "name": "get_item_details",
+     "args": {
+      "item_id": "breakfast_01"
+     },
+     "ok": true,
+     "error": null
+    },
+    {
+     "name": "get_item_details",
+     "args": {
+      "item_id": "beverages_09"
+     },
+     "ok": true,
+     "error": null
+    },
+    {
+     "name": "add_item",
+     "args": {
+      "item_id": "breakfast_01",
+      "qty": 1,
+      "selections": [
+       "عادي"
+      ]
+     },
+     "ok": true,
+     "error": null
+    },
+    {
+     "name": "add_item",
+     "args": {
+      "qty": 2,
+      "selections": [
+       "صغير"
+      ],
+      "item_id": "beverages_09"
+     },
+     "ok": true,
+     "error": null
+    }
+   ]
+  },
+  {
+   "caller": "لحظة غيرت العنوان، وصلوه العليا",
+   "reply": "تم تغيير العنوان إلى العليا والتوصيل عن طريق فرع العليا (رسوم التوصيل ٩ ريال والوقت التقريبي ٣٥ دقيقة).\n\nلكن للأسف الشكشوكة غير متوفرة في فرع العليا حالياً. تحب تستبدلها بصنف ثاني، أو نحذفها ونكتفي بالشاي؟",
+   "step": "fix_items",
+   "fallback": false,
+   "agent_s": 6.29,
+   "tools": [
+    {
+     "name": "set_delivery_location",
+     "args": {
+      "area": "العليا"
+     },
+     "ok": true,
+     "error": null
+    }
+   ]
+  },
+  {
+   "caller": "طيب شيل الشكشوكة",
+   "reply": "حذفت لك الشكشوكة، وباقي معك ٢ شاي كرك حجم صغير.\n\nتحب تضيف أي صنف ثاني ولا نعتمد الطلب كذا؟",
+   "step": "ordering",
+   "fallback": false,
+   "agent_s": 3.75,
+   "tools": [
+    {
+     "name": "remove_item",
+     "args": {
+      "line_id": 1
+     },
+     "ok": true,
+     "error": null
+    }
+   ]
+  },
+  {
+   "caller": "بس كذا",
+   "reply": "طلبك: ٢ شاي كرك (صغير) بـ ٢٤ ريال. توصيل إلى العليا من فرع العليا، رسوم التوصيل ٩ ريال. المجموع ٣٣ ريال شامل الضريبة، والوقت المتوقع ٣٥ دقيقة.\n\nأأكد لك الطلب؟",
+   "step": "await_confirmation",
+   "fallback": false,
+   "agent_s": 4.47,
+   "tools": [
+    {
+     "name": "get_quote",
+     "args": {},
+     "ok": true,
+     "error": null
+    }
+   ]
+  },
+  {
+   "caller": "أكد",
+   "reply": "تم تأكيد طلبك بنجاح! رقم طلبك هو 233911، والوقت المتوقع للتوصيل حوالي ٣٥ دقيقة.\n\nشكراً لك وبالعافية مقدماً، يومك سعيد!",
+   "step": "done",
+   "fallback": false,
+   "agent_s": 4.88,
+   "tools": [
+    {
+     "name": "confirm_order",
+     "args": {
+      "quote_id": "109ba03720"
+     },
+     "ok": true,
+     "error": null
+    }
+   ]
+  }
+ ]
+}

@@ -109,6 +109,14 @@ call; it does not grow with the length of the call.
 - **Confirmation guard**: a reply that says the order is confirmed ("تم تأكيد…", "رقم الطلب 123…") while no order
   exists gets the same correction round, then the neutral line. Added after qwen2.5:3b said "أؤكد الطلب" without
   calling `confirm_order`.
+- **Must-ask guard**: `add_item`/`update_item` accept a size/portion/meal option only if the caller's last two
+  utterances contain it (name, English name or a spoken alias). Otherwise the tool returns
+  `choice_not_said_by_caller` and the model has to ask. Added after Gemini picked "ساندويتش فقط" for a caller who
+  never chose.
+- **Search cap**: more than 4 `search_menu` calls in one turn returns `too_many_searches` ("ask the caller"). Added
+  after a mis-heard "large meal" sent Gemini into a 10-search loop.
+- Provider data on tool calls (Gemini 3 `thought_signature` in `extra_content`) is echoed back verbatim. Without it,
+  Gemini rejects every follow-up request with HTTP 400.
 - After 5 tool rounds the model is called once without tools, which forces a spoken reply.
 - An empty transcript never reaches the LLM.
 
@@ -121,15 +129,25 @@ call; it does not grow with the length of the call.
 | prices, totals, read-back text (caller-chosen and paid options only; silent defaults omitted), quote hash | phrasing the Arabic reply |
 | order creation and idempotency, complaint/handoff gating | when to ask a clarifying question |
 | spoken numbers (125 → مية وخمسة وعشرين), digit-by-digit IDs | |
-| number and confirmation guards on replies, offer-once for the add-on (`offers_made`) | |
+| number and confirmation guards on replies, must-ask guard, search cap, offer-once for the add-on (`offers_made`) | |
+
+## Measured with a real LLM (Gemini `gemini-3.8-flash`, `reasoning_effort=low`)
+
+- `scripts/live_eval.py`: **8/8 scenarios pass** (5 required situations + complaint + code-switching + Arabic
+  digits), 0 fallbacks, 1 guard correction. Results in `evals/live_gemini/`.
+- LLM + tools time per text turn: median 4.6 s, p90 9.1 s, max 13.8 s (sequential tool rounds).
+- Voice (`samples/demo`, local Whisper + Majed on an M1): STT ≈1.6 s, LLM 3.7–19.5 s (mean 7.6 s), TTS ≈1.4 s, total
+  median 8.9 s per turn. Correct for a demo, too slow for a phone call. Streaming and fewer tool rounds are the fix.
 
 ## What I'd improve before real customers
 
 1. **Real-call evaluation**: a few hundred recorded Saudi calls (8 kHz phone audio, noise, code-switching), scored
    on transcript WER, tool-call accuracy and order correctness. Current tests use typed text and one synthetic voice.
-2. **Streaming and barge-in**: streaming STT/TTS with voice activity detection so the caller can interrupt. Today
+2. **Latency**: 4–10 s per turn with Gemini comes from sequential tool rounds. Fold search + details + add into fewer
+   calls, stream the first sentence to TTS, and cache item lookups.
+3. **Streaming and barge-in**: streaming STT/TTS with voice activity detection so the caller can interrupt. Today
    each turn is a complete file.
-3. **Number understanding**: deterministic parsing of spoken quantities (ثنتين، ثلاث حبات) before the LLM, plus
+4. **Number understanding**: deterministic parsing of spoken quantities (ثنتين، ثلاث حبات) before the LLM, plus
    confirmation for large quantities.
-4. **Persistence and concurrency**: SQLite or Postgres instead of a JSON file, plus a real POS integration.
-5. **Safety**: PII handling for addresses, rate limits, and an operator dashboard for handoffs and complaints.
+5. **Persistence and concurrency**: SQLite or Postgres instead of a JSON file, plus a real POS integration.
+6. **Safety**: PII handling for addresses, rate limits, and an operator dashboard for handoffs and complaints.

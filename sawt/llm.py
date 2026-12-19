@@ -36,6 +36,8 @@ class OpenAICompatLLM:
         body: dict[str, Any] = {"model": self.model, "messages": messages, "temperature": 0.2}
         if tools:
             body["tools"] = tools
+        if os.environ.get("LLM_REASONING_EFFORT"):  # e.g. "low" on Gemini 3 / OpenAI reasoning models: less thinking, faster turns
+            body["reasoning_effort"] = os.environ["LLM_REASONING_EFFORT"]
         req = urllib.request.Request(f"{self.base_url}/chat/completions", data=json.dumps(body).encode(),
                                      headers={"Content-Type": "application/json",
                                               "Authorization": f"Bearer {self.api_key or 'local'}"})
@@ -55,8 +57,11 @@ class OpenAICompatLLM:
             msg = data["choices"][0]["message"]
         except (KeyError, IndexError, TypeError) as e:
             raise LLMError(f"malformed LLM response: {str(data)[:200]}") from e
+        # extra_content carries provider data that must be echoed back (Gemini 3 thought_signature).
         calls = [{"id": c.get("id") or f"call_{i}", "name": c["function"]["name"],
-                  "arguments": c["function"].get("arguments") or "{}"} for i, c in enumerate(msg.get("tool_calls") or [])]
+                  "arguments": c["function"].get("arguments") or "{}",
+                  **({"extra_content": c["extra_content"]} if c.get("extra_content") else {})}
+                 for i, c in enumerate(msg.get("tool_calls") or [])]
         return {"content": msg.get("content") or "", "tool_calls": calls}
 
 

@@ -1,0 +1,100 @@
+{
+ "id": "S7_arabic_digits",
+ "model": "gemini-3.8-flash",
+ "pass": true,
+ "checks": {
+  "branch": {
+   "want": "ruh_narjis",
+   "got": "ruh_narjis",
+   "pass": true
+  },
+  "fee": {
+   "want": 9,
+   "got": 9.0,
+   "pass": true
+  },
+  "basket": {
+   "want": [
+    [
+     "beverages_01",
+     3
+    ]
+   ],
+   "got": [
+    [
+     "beverages_01",
+     3
+    ]
+   ],
+   "pass": true
+  }
+ },
+ "guard_events": [],
+ "fallbacks": 0,
+ "max_reply_words": 16,
+ "median_agent_s": 5.14,
+ "turns": [
+  {
+   "caller": "توصيل للنرجس",
+   "reply": "أبشر، التوصيل لحي النرجس بياخذ حوالي 32 دقيقة ورسوم التوصيل 9 ريال. سم، وش حاب تطلب؟",
+   "step": "ordering",
+   "fallback": false,
+   "agent_s": 3.73,
+   "tools": [
+    {
+     "name": "set_intent",
+     "args": {
+      "intent": "order"
+     },
+     "ok": true,
+     "error": null
+    },
+    {
+     "name": "set_service_type",
+     "args": {
+      "service_type": "delivery"
+     },
+     "ok": true,
+     "error": null
+    },
+    {
+     "name": "set_delivery_location",
+     "args": {
+      "area": "النرجس"
+     },
+     "ok": true,
+     "error": null
+    }
+   ]
+  },
+  {
+   "caller": "أبي ٣ مويه صغير",
+   "reply": "أبشر، ضفت لك 3 مياه معدنية حجم صغير. تبي تضيف شي ثاني؟",
+   "step": "ordering",
+   "fallback": false,
+   "agent_s": 5.14,
+   "tools": [
+    {
+     "name": "search_menu",
+     "args": {
+      "query": "مويه"
+     },
+     "ok": true,
+     "error": null
+    },
+    {
+     "name": "add_item",
+     "args": {
+      "qty": 3,
+      "item_id": "beverages_01",
+      "selections": [
+       "صغير"
+      ]
+     },
+     "ok": true,
+     "error": null
+    }
+   ]
+  }
+ ]
+}

@@ -43,3 +43,10 @@
 - Read-back says only options the caller chose or that cost extra; 0-price defaults are reported to the model as `defaults_applied`, said only if asked.
 - Confirmation guard: replies claiming the order is placed are allowed only after `confirm_order` succeeded (same correction-then-neutral-reply flow as the number guard).
 - Live evaluation lives in scripts/live_eval.py with automatic final-state checks; per-model results go in evals/live_<model>/.
+- Gemini 3 tool calls carry `extra_content.google.thought_signature`; the client keeps it and the agent echoes it back (otherwise HTTP 400 on every follow-up).
+- `LLM_REASONING_EFFORT=low` for Gemini (`minimal` is rejected with HTTP 400); default effort passed 8/8 too but was ~15% slower.
+- Must-ask options (size/portion/meal) need evidence in the caller's last two utterances; the model cannot choose them for the caller.
+- At most 4 `search_menu` calls per turn; extra ones return `too_many_searches` so the model asks instead of browsing.
+- `search_menu` results include `must_ask` choices so the model can ask without an extra `get_item_details` round.
+- Plain-text replies: markdown characters are stripped in `speakable()` before TTS (Gemini wrote **bold** order IDs).
+- Demo sample turn 2 says "وجبة" instead of "large meal": Whisper turns the synthetic voice's "large meal" into noise; code-switching stays covered by text scenario S6 and the STT eval clip.

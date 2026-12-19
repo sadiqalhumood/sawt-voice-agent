@@ -104,7 +104,8 @@ _NUM = re.compile(r"(?<![\d.])(\d+)(?:\.(\d{1,2}))?(?!\d)(\s*ريال)?")
 def speakable(text: str) -> str:
     """Prepare an Arabic reply for TTS: 5+ digit runs (order IDs, phones) digit by digit,
     other numbers as words, 'SAR' as ريال."""
-    text = to_western_digits(text).replace("SAR", "ريال").replace("ر.س", "ريال")
+    text = re.sub(r"[*_#`]+", "", to_western_digits(text)).replace("SAR", "ريال").replace("ر.س", "ريال")
+    text = " ".join(text.split())
     text = text.replace("×", " ")
 
     def repl(m: re.Match) -> str:

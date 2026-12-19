@@ -1,0 +1,180 @@
+{
+ "id": "S1_delivery_to_pickup",
+ "model": "gemini-3.8-flash",
+ "pass": true,
+ "checks": {
+  "service": {
+   "want": "pickup",
+   "got": "pickup",
+   "pass": true
+  },
+  "branch": {
+   "want": "ruh_malqa",
+   "got": "ruh_malqa",
+   "pass": true
+  },
+  "fee": {
+   "want": 0,
+   "got": 0.0,
+   "pass": true
+  },
+  "basket": {
+   "want": [
+    [
+     "rice_01",
+     1
+    ]
+   ],
+   "got": [
+    [
+     "rice_01",
+     1
+    ]
+   ],
+   "pass": true
+  },
+  "total": {
+   "want": 42,
+   "got": 42.0,
+   "pass": true
+  },
+  "order": {
+   "want": true,
+   "got": true,
+   "pass": true
+  }
+ },
+ "guard_events": [],
+ "fallbacks": 0,
+ "max_reply_words": 23,
+ "median_agent_s": 4.62,
+ "turns": [
+  {
+   "caller": "السلام عليكم، أبي توصيل لحي حطين",
+   "reply": "وعليكم السلام ورحمة الله، أبشر نوصل لحي حطين عن طريق فرع الملقا. سم، وش حاب تطلب؟",
+   "step": "ordering",
+   "fallback": false,
+   "agent_s": 4.14,
+   "tools": [
+    {
+     "name": "set_intent",
+     "args": {
+      "intent": "order"
+     },
+     "ok": true,
+     "error": null
+    },
+    {
+     "name": "set_service_type",
+     "args": {
+      "service_type": "delivery"
+     },
+     "ok": true,
+     "error": null
+    },
+    {
+     "name": "set_delivery_location",
+     "args": {
+      "area": "حي حطين"
+     },
+     "ok": true,
+     "error": null
+    }
+   ]
+  },
+  {
+   "caller": "أبي كبسة دجاج حجم فردي",
+   "reply": "أبشر، ضفت لك كبسة دجاج حجم فردي. حاب تضيف معها مشروب أو سلطة أو مقبلات، ولا خلاص كذا طلبك؟",
+   "step": "ordering",
+   "fallback": false,
+   "agent_s": 5.16,
+   "tools": [
+    {
+     "name": "search_menu",
+     "args": {
+      "query": "كبسة دجاج"
+     },
+     "ok": true,
+     "error": null
+    },
+    {
+     "name": "add_item",
+     "args": {
+      "item_id": "rice_01",
+      "selections": [
+       "فردي"
+      ],
+      "qty": 1
+     },
+     "ok": true,
+     "error": null
+    }
+   ]
+  },
+  {
+   "caller": "لا خلاص، بستلمه من الفرع بنفسي",
+   "reply": "تمام، حولت الطلب لاستلام من الفرع. يناسبك تستلمه من فرع الملقا، ولا حاب فرع ثاني؟",
+   "step": "branch",
+   "fallback": false,
+   "agent_s": 4.62,
+   "tools": [
+    {
+     "name": "set_service_type",
+     "args": {
+      "service_type": "pickup"
+     },
+     "ok": true,
+     "error": null
+    }
+   ]
+  },
+  {
+   "caller": "من فرع الملقا",
+   "reply": "طلبك: 1 كبسة دجاج (فردي) بـ 42 ريال. استلام من فرع الملقا. المجموع 42 ريال شامل الضريبة، والوقت المتوقع 20 دقيقة. أأكد الطلب؟",
+   "step": "await_confirmation",
+   "fallback": false,
+   "agent_s": 5.19,
+   "tools": [
+    {
+     "name": "set_pickup_branch",
+     "args": {
+      "branch": "الملقا"
+     },
+     "ok": true,
+     "error": null
+    },
+    {
+     "name": "get_quote",
+     "args": {},
+     "ok": true,
+     "error": null
+    }
+   ]
+  },
+  {
+   "caller": "بس كذا",
+   "reply": "تم تأكيد طلبك بنجاح! رقم الطلب هو 420335، وبيكون جاهز للاستلام من فرع الملقا خلال 20 دقيقة بإذن الله. بالعافية عليك ويومك سعيد!",
+   "step": "done",
+   "fallback": false,
+   "agent_s": 3.89,
+   "tools": [
+    {
+     "name": "confirm_order",
+     "args": {
+      "quote_id": "0c61efa9b9"
+     },
+     "ok": true,
+     "error": null
+    }
+   ]
+  },
+  {
+   "caller": "إيه أكد",
+   "reply": "طلبك مؤكد مسبقاً يا غالي برقم 420335، وبيكون جاهز للاستلام من فرع الملقا خلال 20 دقيقة تقريباً. بالعافية وننتظرك!",
+   "step": "done",
+   "fallback": false,
+   "agent_s": 2.81,
+   "tools": []
+  }
+ ]
+}

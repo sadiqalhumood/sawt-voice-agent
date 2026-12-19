@@ -132,3 +132,9 @@ def test_readback_lists_chosen_options_not_silent_defaults(tools):
     assert "وجبة مع بطاطس ومشروب" in q["readback_ar"] and "بدون حار" in q["readback_ar"]
     assert "بريوش" not in q["readback_ar"]          # defaulted bread is not read back...
     assert "بريوش" in q["defaults_applied"][0]       # ...but is reported to the model
+
+
+def test_search_shows_must_ask_choices_and_tts_strips_markdown(tools):
+    res = tools.call("search_menu", {"query": "شاورما دجاج"})["results"][0]
+    assert res["item_id"] == "sandwiches_07" and "meal" in res["must_ask"]
+    assert speakable("رقم الطلب هو **710584**") == "رقم الطلب هو سبعة، واحد، صفر، خمسة، ثمانية، أربعة"

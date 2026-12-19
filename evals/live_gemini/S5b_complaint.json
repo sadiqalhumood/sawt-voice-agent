@@ -1,0 +1,49 @@
+{
+ "id": "S5b_complaint",
+ "model": "gemini-3.8-flash",
+ "pass": true,
+ "checks": {
+  "step": {
+   "want": "complaint",
+   "got": "complaint",
+   "pass": true
+  },
+  "order": {
+   "want": false,
+   "got": false,
+   "pass": true
+  }
+ },
+ "guard_events": [],
+ "fallbacks": 0,
+ "max_reply_words": 28,
+ "median_agent_s": 4.56,
+ "turns": [
+  {
+   "caller": "عندي شكوى، طلبي أمس وصل بارد ورقمه ٤٥٦٧٨٩",
+   "reply": "حقك علينا ونعتذر منك جداً على هذا الخطأ. سجلت لك الشكوى برقم 428471، وفريق خدمة العملاء بيتواصل معك بأقرب وقت لحل المشكلة ومتابعتها. نقدر نخدمك بأي شيء ثاني؟",
+   "step": "complaint",
+   "fallback": false,
+   "agent_s": 4.56,
+   "tools": [
+    {
+     "name": "set_intent",
+     "args": {
+      "intent": "complaint"
+     },
+     "ok": true,
+     "error": null
+    },
+    {
+     "name": "log_complaint",
+     "args": {
+      "order_ref": "456789",
+      "summary": "الطلب وصل بارد"
+     },
+     "ok": true,
+     "error": null
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,190 @@
+{
+ "id": "S4_early_info_and_correction",
+ "model": "gemini-3.8-flash",
+ "pass": true,
+ "checks": {
+  "service": {
+   "want": "delivery",
+   "got": "delivery",
+   "pass": true
+  },
+  "branch": {
+   "want": "ruh_malqa",
+   "got": "ruh_malqa",
+   "pass": true
+  },
+  "fee": {
+   "want": 9,
+   "got": 9.0,
+   "pass": true
+  },
+  "basket": {
+   "want": [
+    [
+     "sandwiches_07",
+     2
+    ]
+   ],
+   "got": [
+    [
+     "sandwiches_07",
+     2
+    ]
+   ],
+   "pass": true
+  },
+  "total": {
+   "want": 69,
+   "got": 69.0,
+   "pass": true
+  },
+  "order": {
+   "want": true,
+   "got": true,
+   "pass": true
+  }
+ },
+ "guard_events": [
+  {
+   "t": 1797685735.574,
+   "kind": "number_guard",
+   "numbers": [
+    "3"
+   ]
+  }
+ ],
+ "fallbacks": 0,
+ "max_reply_words": 34,
+ "median_agent_s": 4.38,
+ "turns": [
+  {
+   "caller": "أبي ثلاث شاورما دجاج وجبة بدون حار",
+   "reply": "أبشر، حفظت طلبك شاورما دجاج. بس ودك الطلب توصيل ولا استلام من الفرع؟",
+   "step": "service",
+   "fallback": false,
+   "agent_s": 5.66,
+   "tools": [
+    {
+     "name": "set_intent",
+     "args": {
+      "intent": "order"
+     },
+     "ok": true,
+     "error": null
+    },
+    {
+     "name": "search_menu",
+     "args": {
+      "query": "شاورما دجاج وجبة"
+     },
+     "ok": true,
+     "error": null
+    }
+   ]
+  },
+  {
+   "caller": "توصيل للملقا",
+   "reply": "أبشر، ضفت لك 3 وجبات شاورما دجاج بدون حار، والتوصيل لحي الملقا.\n\nتفضل نوع الخبز بريوش ولا صاج؟ وحاب تضيف شي ثاني للطلب؟",
+   "step": "ordering",
+   "fallback": false,
+   "agent_s": 9.06,
+   "tools": [
+    {
+     "name": "set_service_type",
+     "args": {
+      "service_type": "delivery"
+     },
+     "ok": true,
+     "error": null
+    },
+    {
+     "name": "set_delivery_location",
+     "args": {
+      "area": "الملقا"
+     },
+     "ok": true,
+     "error": null
+    },
+    {
+     "name": "search_menu",
+     "args": {
+      "query": "شاورما دجاج وجبة"
+     },
+     "ok": true,
+     "error": null
+    },
+    {
+     "name": "get_item_details",
+     "args": {
+      "item_id": "sandwiches_07"
+     },
+     "ok": true,
+     "error": null
+    },
+    {
+     "name": "add_item",
+     "args": {
+      "selections": [
+       "وجبة مع بطاطس ومشروب",
+       "بدون حار"
+      ],
+      "qty": 3,
+      "item_id": "sandwiches_07"
+     },
+     "ok": true,
+     "error": null
+    }
+   ]
+  },
+  {
+   "caller": "لا لا غلطت، ثنتين بس",
+   "reply": "عدلتها لك وصارت وجبتين شاورما دجاج بدون حار.\n\nتفضل الخبز بريوش ولا صاج؟ وحاب تضيف شي ثاني؟",
+   "step": "ordering",
+   "fallback": false,
+   "agent_s": 3.56,
+   "tools": [
+    {
+     "name": "update_item",
+     "args": {
+      "qty": 2,
+      "line_id": 1
+     },
+     "ok": true,
+     "error": null
+    }
+   ]
+  },
+  {
+   "caller": "بس كذا",
+   "reply": "طلبك: 2 وجبة شاورما دجاج (مع بطاطس ومشروب، بدون حار، خبز بريوش) بـ 60 ريال. توصيل إلى الملقا، رسوم التوصيل 9 ريال. المجموع 69 ريال شامل الضريبة، والوقت المتوقع 32 دقيقة.\n\nأأكد لك الطلب؟",
+   "step": "await_confirmation",
+   "fallback": false,
+   "agent_s": 3.96,
+   "tools": [
+    {
+     "name": "get_quote",
+     "args": {},
+     "ok": true,
+     "error": null
+    }
+   ]
+  },
+  {
+   "caller": "أكد",
+   "reply": "تم تأكيد طلبك بنجاح! رقم الطلب هو 405248، والوقت المتوقع للتوصيل حوالي 32 دقيقة، والمجموع 69 ريال.\n\nشكراً لاتصالك بمطعم سفرة، وبالعافية مقدماً ويومك سعيد!",
+   "step": "done",
+   "fallback": false,
+   "agent_s": 4.38,
+   "tools": [
+    {
+     "name": "confirm_order",
+     "args": {
+      "quote_id": "e15e45cab8"
+     },
+     "ok": true,
+     "error": null
+    }
+   ]
+  }
+ ]
+}

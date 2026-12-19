@@ -1,0 +1,114 @@
+{
+ "id": "S6_code_switching",
+ "model": "gemini-3.8-flash",
+ "pass": true,
+ "checks": {
+  "branch": {
+   "want": "ruh_olaya",
+   "got": "ruh_olaya",
+   "pass": true
+  },
+  "basket": {
+   "want": [
+    [
+     "sandwiches_04",
+     1
+    ]
+   ],
+   "got": [
+    [
+     "sandwiches_04",
+     1
+    ]
+   ],
+   "pass": true
+  },
+  "meal": {
+   "want": "meal",
+   "got": "meal",
+   "pass": true
+  },
+  "note_has": {
+   "want": "صوص",
+   "got": "صوص",
+   "pass": true
+  }
+ },
+ "guard_events": [],
+ "fallbacks": 0,
+ "max_reply_words": 13,
+ "median_agent_s": 9.47,
+ "turns": [
+  {
+   "caller": "استلام من العليا",
+   "reply": "تم، استلام من فرع العليا. وش تحب تطلب؟",
+   "step": "ordering",
+   "fallback": false,
+   "agent_s": 4.72,
+   "tools": [
+    {
+     "name": "set_intent",
+     "args": {
+      "intent": "order"
+     },
+     "ok": true,
+     "error": null
+    },
+    {
+     "name": "set_service_type",
+     "args": {
+      "service_type": "pickup"
+     },
+     "ok": true,
+     "error": null
+    },
+    {
+     "name": "set_pickup_branch",
+     "args": {
+      "branch": "العليا"
+     },
+     "ok": true,
+     "error": null
+    }
+   ]
+  },
+  {
+   "caller": "أبي برجر دجاج كرسبي large meal بدون صوص",
+   "reply": "أبشر، ضفت لك وجبة برجر دجاج كرسبي بدون صوص. تحب تطلب شيء ثاني؟",
+   "step": "ordering",
+   "fallback": false,
+   "agent_s": 9.47,
+   "tools": [
+    {
+     "name": "search_menu",
+     "args": {
+      "query": "برجر دجاج كرسبي"
+     },
+     "ok": true,
+     "error": null
+    },
+    {
+     "name": "get_item_details",
+     "args": {
+      "item_id": "sandwiches_04"
+     },
+     "ok": true,
+     "error": null
+    },
+    {
+     "name": "add_item",
+     "args": {
+      "item_id": "sandwiches_04",
+      "notes": "بدون صوص",
+      "qty": 1,
+      "selections": [
+       "وجبة"
+      ]
+     },
+     "ok": true,
+     "error": null
+    }
+   ]
+  }
+ ]
+}

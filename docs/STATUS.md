@@ -1,8 +1,8 @@
-# Status (updated 2026-12-19, after the hosted-LLM attempt)
+# Status (updated 2026-12-19, after live Gemini runs)
 
 ## Works and verified on this Mac (M1, 8 GB, no API keys)
 
-- `pytest -q`: **57 passed**. Covers the 5 required situations, duplicate confirm (same ID, one stored order),
+- `pytest -q`: **61 passed**. Covers the 5 required situations, duplicate confirm (same ID, one stored order),
   option validation, price math on all 1,728 CSV rows, Arabic number words, dialect search, the agent loop with a
   FakeLLM (bad JSON, unknown tool, schema violation, timeout → fallback with rollback, duplicate call ignored,
   5-round cap, invented-number and false-confirmation guards), short read-back, voice-loop plumbing, and the
@@ -20,23 +20,52 @@
   Ollama both loaded on 8 GB, STT slowed to 11–13 s per turn (memory pressure).
 - Without a key, `python -m sawt text` exits with a clear config message (exit 2).
 
-## Hosted LLM (Gemini): blocked by billing
+## Hosted LLM: Gemini `gemini-3.8-flash` (`LLM_REASONING_EFFORT=low`)
 
-- `.env` had the Gemini lines only as comments, so the active `OPENAI_BASE_URL`/`LLM_MODEL` pointed at OpenAI. I set
-  the two active lines to the Gemini endpoint and `gemini-3.8-flash` (the newest stable Flash listed by the API).
-  The key was not touched or printed.
-- Every Gemini model (3.8/3.7/3.5-flash, flash-latest, 2.5-flash, 3.1-flash-lite) returns **HTTP 402 "prepayment
-  credits are depleted"**. That has to be fixed in AI Studio billing. The agent now reports 402 as a config error.
-- So **no scenario has run on a strong model yet**. `scripts/live_eval.py` is ready: 8 scenarios (the 5 required
-  situations plus complaint, code-switching "large meal بدون صوص" and Arabic digits), with automatic checks of branch,
-  fee, basket, total, order created, guard events, reply length and latency. It writes one JSON per scenario with
-  pass/fail.
-- Baseline with local **qwen2.5:3b** (`evals/live_ollama_qwen2.5-3b/`): **0/8 pass**. It often skips tools.
-  The guards fired 4 times in S2 and no false order was ever created. Median agent time was 1.0–4.2 s per turn.
+| Scenario | Result |
+|---|---|
+| S1 delivery → pickup after address | PASS |
+| S2 area change after items (شكشوكة flagged at Olaya, fee 11→9, ETA 38→35) | PASS |
+| S3 change/remove after hearing the total (new quote) | PASS |
+| S4 items before service type + quantity correction | PASS (1 number-guard correction) |
+| S5 human request mid-order, no order | PASS |
+| S5b complaint, no order | PASS |
+| S6 "large meal بدون صوص" (meal + note) | PASS |
+| S7 Arabic digits "٣ مويه صغير" | PASS |
+
+- Results are in `evals/live_gemini/` (one JSON per scenario plus `voice_demo.json`). No price or total came from
+  anywhere but tools: the number guard fired once (S4, a quantity said before `add_item` ran) and was corrected.
+  The replies are natural Saudi ("أبشر، ضفت لك…", "يا غالي"), mostly 10–35 words, and longest at the read-back.
+- Fixes found by these runs:
+  1. The Gemini 3 `thought_signature` must be echoed back: every turn failed with HTTP 400 until it was.
+  2. A search loop on a mis-heard word: capped at 4 searches per turn.
+  3. The model picked a meal/sandwich choice the caller never made: the must-ask guard now refuses it.
+  4. `**bold**` in replies: stripped before TTS.
+  5. Must-ask choices are now included in search results.
+- Latency, LLM + tools per text turn: median 4.6 s, p90 9.1 s, max 13.8 s. The default effort level was ~15%
+  slower; `minimal` is rejected.
+- Voice (`python -m sawt voice --in samples/demo --out out/voice`), per turn on the M1:
+
+| Turn | STT | LLM + tools | TTS | Total |
+|---|---|---|---|---|
+| 1 | 3.27 | 3.81 | 1.05 | 8.13 |
+| 2 | 1.66 | 8.64 | 1.06 | 11.36 |
+| 3 | 1.59 | 19.52 | 1.08 | 22.19 |
+| 4 | 1.60 | 4.65 | 1.16 | 7.41 |
+| 5 | 1.60 | 10.17 | 1.85 | 13.62 |
+| 6 | 1.59 | 3.74 | 1.25 | 6.58 |
+| 7 | 1.64 | 4.98 | 2.27 | 8.89 |
+| 8 | 1.67 | 4.95 | 1.42 | 8.04 |
+
+  Order 829517 was created with total 104 SAR, which matches the state. **Caveat:** Whisper dropped "ثنتين" in turn 3,
+  so the order has 3 shawarma instead of 2. The agent read back 3 and the scripted caller confirmed. The read-back is
+  the safety net; a real caller would correct it. An earlier voice run, with "large meal" mis-heard, correctly ended
+  with **no** order: the agent kept asking "ساندويتش ولا وجبة؟" because the guard blocked it from choosing.
+- Baseline with local qwen2.5:3b (`evals/live_ollama_qwen2.5-3b/`, before these fixes): 0/8.
 
 ## Not tested (needs keys or other hardware)
 
-- A strong hosted LLM (OpenAI / Gemini / Groq / OpenRouter): blocked by Gemini billing (above); same code path as Ollama.
+- Other hosted LLMs (OpenAI / Groq / OpenRouter): same code path as Gemini, not run.
 - `STT_PROVIDER=openai` (multipart upload), `TTS_PROVIDER=openai`, `TTS_PROVIDER=elevenlabs`: written, never run.
 - `faster-whisper` (non-Apple machines): written, never run.
 - Real human Saudi speech: all audio so far is the synthetic Majed voice.
@@ -49,7 +78,7 @@ pytest -q
 python scripts/demo_scripted.py --audio-in samples/demo --tts out/demo     # no keys
 cp .env.example .env    # set OPENAI_API_KEY (+ OPENAI_BASE_URL/LLM_MODEL for Gemini etc.)
 python -m sawt text     # try: "أبي توصيل للنرجس" / "ثنتين شاورما دجاج large meal بدون حار" / "غيرت رأيي، العليا" / "بس كذا" / "أكد"
-python scripts/live_eval.py --out evals/live_gemini      # after Gemini credits are fixed: 8 scenarios, pass/fail per file
+python scripts/live_eval.py --out evals/live_gemini      # 8 scenarios on Gemini, pass/fail per file (~2 min)
 python -m sawt voice --in samples/demo --out out/voice --play
 SAWT_CONFIG=configs/agent.v2.json python -m sawt text    # order "وجبة دجاج عائلية" to see the one-time add-on
 ```
@@ -80,5 +109,5 @@ If the first hosted-model run shows problems, check `out/voice/transcript.json` 
 
 - Fixed: the read-back now lists only caller-chosen and paid options (silent defaults go to `defaults_applied`).
 - Fixed: a reply claiming confirmation without a real order is caught by the confirmation guard.
-- Not yet measured: Saudi naturalness and reply length on a strong model, and voice latency with a hosted LLM.
+- Latency is the main gap: 4–20 s of LLM time per turn on Gemini (sequential tool rounds). See DESIGN improvements.
 - The `caffeinate` started at the beginning was stopped at the end of the session.

@@ -1,0 +1,102 @@
+{
+ "id": "S5_human_mid_order",
+ "model": "gemini-3.8-flash",
+ "pass": true,
+ "checks": {
+  "step": {
+   "want": "handoff",
+   "got": "handoff",
+   "pass": true
+  },
+  "order": {
+   "want": false,
+   "got": false,
+   "pass": true
+  }
+ },
+ "guard_events": [],
+ "fallbacks": 0,
+ "max_reply_words": 16,
+ "median_agent_s": 5.28,
+ "turns": [
+  {
+   "caller": "أبي توصيل للروضة في جدة",
+   "reply": "أبشر، التوصيل لحي الروضة بياخذ تقريباً 32 دقيقة ورسوم التوصيل 10 ريال.\n\nوش تحب تطلب اليوم؟",
+   "step": "ordering",
+   "fallback": false,
+   "agent_s": 5.86,
+   "tools": [
+    {
+     "name": "set_intent",
+     "args": {
+      "intent": "order"
+     },
+     "ok": true,
+     "error": null
+    },
+    {
+     "name": "set_service_type",
+     "args": {
+      "service_type": "delivery"
+     },
+     "ok": true,
+     "error": null
+    },
+    {
+     "name": "set_delivery_location",
+     "args": {
+      "area": "الروضة"
+     },
+     "ok": true,
+     "error": null
+    }
+   ]
+  },
+  {
+   "caller": "مندي دجاج فردي",
+   "reply": "أضفت لك مندي دجاج حجم فردي. \n\nتحب تطلب معه مقبلات، سلطة أو مشروب؟",
+   "step": "ordering",
+   "fallback": false,
+   "agent_s": 4.72,
+   "tools": [
+    {
+     "name": "search_menu",
+     "args": {
+      "query": "مندي دجاج فردي"
+     },
+     "ok": true,
+     "error": null
+    },
+    {
+     "name": "add_item",
+     "args": {
+      "selections": [
+       "فردي"
+      ],
+      "item_id": "rice_03",
+      "qty": 1
+     },
+     "ok": true,
+     "error": null
+    }
+   ]
+  },
+  {
+   "caller": "لا خلاص، أبي أكلم موظف لو سمحت",
+   "reply": "أبشر ولا يهمك، بحولك على أحد ممثلي خدمة العملاء الحين. خليك معي ثواني.",
+   "step": "handoff",
+   "fallback": false,
+   "agent_s": 5.28,
+   "tools": [
+    {
+     "name": "request_human",
+     "args": {
+      "reason": "العميل طلب التحدث مع موظف"
+     },
+     "ok": true,
+     "error": null
+    }
+   ]
+  }
+ ]
+}

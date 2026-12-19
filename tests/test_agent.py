@@ -15,7 +15,7 @@ def test_invalid_json_and_unknown_tool_go_back_to_model(catalog, store):
         call(("add_item", {"item_id": "rice_01", "qty": 1, "selections": ["single"]})),
         say("تم"),
     ])
-    res = a.turn("أبي كبسة دجاج")
+    res = a.turn("أبي كبسة دجاج فردي")
     errors = [tc["result"].get("error", "") for tc in res.tool_calls]
     assert "not valid JSON" in errors[0] and "unknown tool" in errors[1]
     assert res.reply == "تم" and len(a.state.lines) == 1
@@ -115,3 +115,33 @@ def test_confirmation_claim_without_order_is_blocked(catalog, store):
     from sawt.agent import SAFE_REPLY
     a = make(catalog, store, [say("تم تأكيد طلبك، بالعافية"), say("أبشر، أكدت لك الطلب")])
     assert a.turn("أكد").reply == SAFE_REPLY and a.state.confirmed_order_id is None
+
+
+def test_provider_extra_content_is_echoed_back(catalog, store):
+    """Gemini 3 rejects follow-up calls unless each tool call's thought_signature is sent back."""
+    resp = call(("search_menu", {"query": "كبسة"}))
+    resp["tool_calls"][0]["extra_content"] = {"google": {"thought_signature": "sig123"}}
+    a = make(catalog, store, [resp, say("عندنا كبسة دجاج")])
+    a.turn("عندكم كبسة؟")
+    echoed = [m for m in a.llm.calls[1] if m.get("tool_calls")][0]["tool_calls"][0]
+    assert echoed["extra_content"]["google"]["thought_signature"] == "sig123"
+
+
+def test_search_loop_is_capped_per_turn(catalog, store):
+    a = make(catalog, store, [call(*[("search_menu", {"query": q}) for q in ["a", "b", "c", "d", "e"]]), say("وش قصدك؟")])
+    res = a.turn("أبي اللرد ضميل")
+    assert res.tool_calls[-1]["result"]["error"] == "too_many_searches"
+    assert all(tc["result"]["ok"] for tc in res.tool_calls[:4])
+
+
+def test_model_cannot_pick_must_ask_option_the_caller_never_said(catalog, store):
+    pick = ("add_item", {"item_id": "sandwiches_07", "qty": 2, "selections": ["sandwich"]})
+    a = make(catalog, store, [call(pick), say("تبيها ساندويتش ولا وجبة؟")])
+    res = a.turn("بس كذا")
+    assert res.tool_calls[0]["result"]["error"] == "choice_not_said_by_caller" and a.state.lines == []
+    a.llm.script = [call(("add_item", {"item_id": "sandwiches_07", "qty": 2, "selections": ["وجبة"]})), say("تم")]
+    a.turn("ثنتين شاورما وجبة")
+    assert a.state.lines[0].selections["meal"] == ["meal"]
+    a.llm.script = [call(("add_item", {"item_id": "rice_01", "selections": ["single"]})), say("تم")]
+    a.turn("وكبسة دجاج عادي")  # 'عادي' -> the item's basic size (single)
+    assert a.state.lines[1].selections["portion"] == ["single"]

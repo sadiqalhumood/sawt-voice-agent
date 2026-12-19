@@ -17,6 +17,7 @@ from .tools import MUTATING, Tools, load_config, openai_tools
 RESTAURANT = "مطعم سفرة"
 GREETING = f"هلا والله، معك {RESTAURANT}. تبي توصيل ولا استلام من الفرع؟"
 FALLBACK = "المعذرة، ما وضح الصوت عندي. ممكن تعيدها لو سمحت؟"
+MAX_SEARCHES_PER_TURN = 4
 SAFE_REPLY = "تمام. تبي تضيف شي ثاني ولا أقرأ لك الطلب؟"
 _NUMBER = re.compile(r"\d+(?:\.\d+)?")
 
@@ -35,12 +36,14 @@ def unsupported_numbers(reply: str, evidence: str) -> list[str]:
     return [n for n in _NUMBER.findall(to_western_digits(reply)) if float(n) not in known]
 
 SYSTEM_PROMPT = f"""You are the phone ordering agent of {RESTAURANT} (branches in Riyadh and Jeddah).
-Reply ONLY in natural Saudi Arabic, 1-2 short spoken sentences, no lists, markdown or emojis.
+Reply ONLY in natural Saudi Arabic, 1-2 short spoken sentences, plain text (no markdown, asterisks, lists or emojis).
 
 Rules:
 - Facts (items, prices, options, availability, branch, fee, ETA, totals, order IDs) come ONLY from tool results or the STATE block. Never invent or compute them yourself.
 - The STATE block is the source of truth. Follow its step and guidance, but the caller may give information in any order: record everything they say with tools immediately.
-- Find items with search_menu, then add_item with the item_id. If a result has ask_caller, ask the caller that choice. Pass the caller's option words in selections (e.g. ["large","meal","بدون حار"]).
+- Find items with search_menu (one search per item), then add_item with the item_id. Make independent calls in the same round.
+- search_menu results show must_ask choices (size/portion/meal). Never pick a must_ask option for the caller: if they did not say it, add the item and ask (add_item returns ask_caller).
+- Transcripts come from speech recognition and may contain mis-heard words. If part of a request is unclear, record what is clear and ask about the rest; do not browse the menu to guess. Pass the caller's option words in selections (e.g. ["large","meal","بدون حار"]).
 - Corrections change the existing line (update_item / remove_item with its line_id); never add a duplicate line for a correction.
 - If a line is flagged unavailable, tell the caller and ask whether to remove or replace it. Never remove items without the caller's consent.
 - When the caller is done ordering, call get_quote and read back its readback_ar. Mention defaults_applied only if the caller asks about options.
@@ -105,6 +108,8 @@ class Agent:
         if not user_text:
             return TurnResult(FALLBACK, step=self.step(), fallback=True)
         checkpoint = copy.deepcopy(self.state)  # a failed turn changes nothing
+        recent = [m["content"] for m in self.history if m["role"] == "user"][-1:]
+        self.tools.caller_text = " ".join(recent + [user_text])  # evidence for must-ask choices
         user_msg = {"role": "user", "content": user_text}
         scratch: list[dict] = []
         seen: dict[str, dict] = {}
@@ -137,7 +142,8 @@ class Agent:
                         reply = SAFE_REPLY
                     break
                 scratch.append({"role": "assistant", "content": resp.get("content") or None, "tool_calls": [
-                    {"id": tc["id"], "type": "function", "function": {"name": tc["name"], "arguments": tc["arguments"]}}
+                    {"id": tc["id"], "type": "function", "function": {"name": tc["name"], "arguments": tc["arguments"]},
+                     **({"extra_content": tc["extra_content"]} if tc.get("extra_content") else {})}
                     for tc in resp["tool_calls"]]})
                 for tc in resp["tool_calls"]:
                     result, args = self._run_tool(tc, seen)
@@ -158,6 +164,11 @@ class Agent:
         except (json.JSONDecodeError, TypeError) as e:
             return {"ok": False, "error": f"arguments are not valid JSON: {e}"}, tc["arguments"]
         key = tc["name"] + json.dumps(args, sort_keys=True, ensure_ascii=False)
+        if tc["name"] == "search_menu":
+            seen["#searches"] = seen.get("#searches", 0) + 1
+            if seen["#searches"] > MAX_SEARCHES_PER_TURN:
+                return {"ok": False, "error": "too_many_searches",
+                        "hint": "stop searching; add what is clear and ask the caller to repeat the unclear part"}, args
         if tc["name"] in MUTATING and key in seen:
             return {"ok": True, "duplicate_call_ignored": True, "previous_result": seen[key]}, args
         result = self.tools.call(tc["name"], args)

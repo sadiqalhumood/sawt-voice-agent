@@ -24,7 +24,7 @@ The menu CSV is at `data/menu.csv`. `data/branches.json` and `data/zones.json` a
 ## Run
 
 ```bash
-pytest -q                                         # 57 tests, no network, no models
+pytest -q                                         # 61 tests, no network, no models
 
 # No API keys needed:
 python scripts/demo_scripted.py                   # one full order through the real agent loop; LLM decisions scripted
@@ -51,6 +51,7 @@ fee, ETA, basket with prices, total, quote, order ID, and the tool calls made.
 | `OPENAI_API_KEY` | none | LLM key (not needed for a `localhost` base URL) |
 | `OPENAI_BASE_URL` | `https://api.openai.com/v1` | any OpenAI-compatible endpoint: OpenAI, Gemini, Groq, OpenRouter, Ollama |
 | `LLM_MODEL` | `gpt-4o-mini` | chat model with tool calling (Gemini: `gemini-3.8-flash`) |
+| `LLM_REASONING_EFFORT` | unset | optional `reasoning_effort` (Gemini 3: `low`) |
 | `STT_PROVIDER` | `auto` | `auto` (mlx-whisper on Apple Silicon, else faster-whisper), `mlx`, `faster-whisper`, `openai` |
 | `STT_MODEL` | per provider | e.g. `mlx-community/whisper-large-v3-turbo`, `gpt-4o-transcribe`, `whisper-1` |
 | `STT_BASE_URL`, `STT_API_KEY` | LLM values | separate endpoint/key for `STT_PROVIDER=openai` |

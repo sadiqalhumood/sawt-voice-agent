@@ -1,0 +1,111 @@
+{
+ "id": "S5_human_mid_order",
+ "model": "gemini-3.8-flash",
+ "pass": true,
+ "checks": {
+  "step": {
+   "want": "handoff",
+   "got": "handoff",
+   "pass": true
+  },
+  "order": {
+   "want": false,
+   "got": false,
+   "pass": true
+  }
+ },
+ "guard_events": [],
+ "fallbacks": 0,
+ "max_reply_words": 15,
+ "median_agent_s": 4.72,
+ "turns": [
+  {
+   "caller": "أبي توصيل للروضة في جدة",
+   "reply": "أبشر، التوصيل لحي الروضة. وش حاب تطلب اليوم؟",
+   "step": "ordering",
+   "fallback": false,
+   "agent_s": 3.62,
+   "tools": [
+    {
+     "name": "set_intent",
+     "args": {
+      "intent": "order"
+     },
+     "ok": true,
+     "error": null
+    },
+    {
+     "name": "set_service_type",
+     "args": {
+      "service_type": "delivery"
+     },
+     "ok": true,
+     "error": null
+    },
+    {
+     "name": "set_delivery_location",
+     "args": {
+      "area": "الروضة",
+      "details": "جدة"
+     },
+     "ok": true,
+     "error": null
+    }
+   ]
+  },
+  {
+   "caller": "مندي دجاج فردي",
+   "reply": "تم، أضفت لك مندي دجاج فردي. تحب تضيف معه شيء ثاني؟ عصير، سلطة، أو حلا؟",
+   "step": "ordering",
+   "fallback": false,
+   "agent_s": 9.17,
+   "tools": [
+    {
+     "name": "search_menu",
+     "args": {
+      "query": "مندي دجاج"
+     },
+     "ok": true,
+     "error": null
+    },
+    {
+     "name": "get_item_details",
+     "args": {
+      "item_id": "rice_03"
+     },
+     "ok": true,
+     "error": null
+    },
+    {
+     "name": "add_item",
+     "args": {
+      "selections": [
+       "فردي"
+      ],
+      "item_id": "rice_03",
+      "qty": 1
+     },
+     "ok": true,
+     "error": null
+    }
+   ]
+  },
+  {
+   "caller": "لا خلاص، أبي أكلم موظف لو سمحت",
+   "reply": "أبشر، بحولك لموظف الحين يخدمك بعيونه. لحظات معي.",
+   "step": "handoff",
+   "fallback": false,
+   "agent_s": 4.72,
+   "tools": [
+    {
+     "name": "request_human",
+     "args": {
+      "reason": "طلب العميل التحدث مع موظف"
+     },
+     "ok": true,
+     "error": null
+    }
+   ]
+  }
+ ]
+}

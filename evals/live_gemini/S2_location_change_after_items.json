@@ -1,0 +1,201 @@
+{
+ "id": "S2_location_change_after_items",
+ "model": "gemini-3.8-flash",
+ "pass": true,
+ "checks": {
+  "service": {
+   "want": "delivery",
+   "got": "delivery",
+   "pass": true
+  },
+  "branch": {
+   "want": "ruh_olaya",
+   "got": "ruh_olaya",
+   "pass": true
+  },
+  "fee": {
+   "want": 9,
+   "got": 9.0,
+   "pass": true
+  },
+  "basket": {
+   "want": [
+    [
+     "beverages_09",
+     2
+    ]
+   ],
+   "got": [
+    [
+     "beverages_09",
+     2
+    ]
+   ],
+   "pass": true
+  },
+  "total": {
+   "want": 33,
+   "got": 33.0,
+   "pass": true
+  },
+  "order": {
+   "want": true,
+   "got": true,
+   "pass": true
+  }
+ },
+ "guard_events": [],
+ "fallbacks": 0,
+ "max_reply_words": 30,
+ "median_agent_s": 4.65,
+ "turns": [
+  {
+   "caller": "أبي توصيل للياسمين",
+   "reply": "أبشر، التوصيل لحي الياسمين من فرع النرجس. وش حاب تطلب؟",
+   "step": "ordering",
+   "fallback": false,
+   "agent_s": 3.77,
+   "tools": [
+    {
+     "name": "set_intent",
+     "args": {
+      "intent": "order"
+     },
+     "ok": true,
+     "error": null
+    },
+    {
+     "name": "set_service_type",
+     "args": {
+      "service_type": "delivery"
+     },
+     "ok": true,
+     "error": null
+    },
+    {
+     "name": "set_delivery_location",
+     "args": {
+      "area": "الياسمين"
+     },
+     "ok": true,
+     "error": null
+    }
+   ]
+  },
+  {
+   "caller": "أبي شكشوكة عادي، وثنتين شاي كرك صغير",
+   "reply": "أبشر، ضفت لك حبة شكشوكة عادي، واثنين شاي كرك صغير. تبي تضيف شي ثاني؟",
+   "step": "ordering",
+   "fallback": false,
+   "agent_s": 13.83,
+   "tools": [
+    {
+     "name": "search_menu",
+     "args": {
+      "query": "شكشوكة"
+     },
+     "ok": true,
+     "error": null
+    },
+    {
+     "name": "search_menu",
+     "args": {
+      "query": "شاي كرك"
+     },
+     "ok": true,
+     "error": null
+    },
+    {
+     "name": "add_item",
+     "args": {
+      "qty": 1,
+      "selections": [
+       "عادي"
+      ],
+      "item_id": "breakfast_01"
+     },
+     "ok": true,
+     "error": null
+    },
+    {
+     "name": "add_item",
+     "args": {
+      "selections": [
+       "صغير"
+      ],
+      "item_id": "beverages_09",
+      "qty": 2
+     },
+     "ok": true,
+     "error": null
+    }
+   ]
+  },
+  {
+   "caller": "لحظة غيرت العنوان، وصلوه العليا",
+   "reply": "تم تغيير العنوان لحي العليا والتوصيل بيكون من فرع العليا، بس للأسف الشكشوكة غير متوفرة في هذا الفرع. \n\nحاب نلغيها من الطلب أو نغيرها بصنف ثاني؟",
+   "step": "fix_items",
+   "fallback": false,
+   "agent_s": 3.92,
+   "tools": [
+    {
+     "name": "set_delivery_location",
+     "args": {
+      "area": "العليا"
+     },
+     "ok": true,
+     "error": null
+    }
+   ]
+  },
+  {
+   "caller": "طيب شيل الشكشوكة",
+   "reply": "أبشر، شلت الشكشوكة. باقي في طلبك حبتين شاي كرك صغير.\n\nحاب تضيف شي ثاني، ولا نعتمد الطلب؟",
+   "step": "ordering",
+   "fallback": false,
+   "agent_s": 4.76,
+   "tools": [
+    {
+     "name": "remove_item",
+     "args": {
+      "line_id": 1
+     },
+     "ok": true,
+     "error": null
+    }
+   ]
+  },
+  {
+   "caller": "بس كذا",
+   "reply": "طلبك: 2 شاي كرك (صغير) بـ 24 ريال، وتوصيل إلى العليا من فرع العليا، رسوم التوصيل 9 ريال. \n\nالمجموع 33 ريال شامل الضريبة، والوقت المتوقع 35 دقيقة. \n\nأأكد لك الطلب؟",
+   "step": "await_confirmation",
+   "fallback": false,
+   "agent_s": 4.65,
+   "tools": [
+    {
+     "name": "get_quote",
+     "args": {},
+     "ok": true,
+     "error": null
+    }
+   ]
+  },
+  {
+   "caller": "أكد",
+   "reply": "تم تأكيد طلبك بنجاح! \n\nرقم الطلب: 246178\nالوقت المتوقع للتوصيل: حوالي 35 دقيقة.\n\nشكراً لتواصلك معنا ويومك سعيد!",
+   "step": "done",
+   "fallback": false,
+   "agent_s": 3.35,
+   "tools": [
+    {
+     "name": "confirm_order",
+     "args": {
+      "quote_id": "109ba03720"
+     },
+     "ok": true,
+     "error": null
+    }
+   ]
+  }
+ ]
+}

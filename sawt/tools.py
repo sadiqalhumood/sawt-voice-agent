@@ -28,7 +28,7 @@ def load_config(path: str | Path | None = None) -> dict:
 OPTION_ALIASES: dict[str, dict[str, str]] = {
     "size": {"لارج": "large", "large": "large", "كبير": "large", "big": "large", "بيق": "large",
              "ميديم": "medium", "medium": "medium", "وسط": "medium", "سمول": "small", "small": "small",
-             "صغير": "small", "ريجولر": "regular", "regular": "regular", "عادي": "regular", "normal": "regular"},
+             "صغير": "small", "صغار": "small", "كبار": "large", "ريجولر": "regular", "regular": "regular", "عادي": "regular", "normal": "regular"},
     "portion": {"لارج": "large", "large": "large", "كبير": "large", "big": "large", "ريجولر": "regular",
                 "regular": "regular", "عادي": "regular", "normal": "regular", "سنقل": "single", "single": "single", "فردي": "single",
                 "عائلي": "family", "فاميلي": "family", "family": "family", "دبل": "double", "double": "double",
@@ -135,6 +135,16 @@ def resolve_selections(item: Item, raw: Any) -> tuple[dict[str, list[str]], list
     return sel, errors, leftovers
 
 
+def caller_said(g: OptionGroup, option_id: str, caller_text: str) -> bool:
+    """True if the caller's words contain this option (Arabic/English name, id or a spoken alias of it)."""
+    text = f" {normalize(caller_text)} "
+    o = g.options[option_id]
+    words = {normalize(o.name_ar), normalize(o.name_en), option_id.replace("_", " ")}
+    words |= {a for a, oid in OPTION_ALIASES.get(g.id, {}).items()
+              if oid == option_id or option_id in OPTION_SYNONYMS.get(oid, [])}
+    return any(w and f" {w} " in text or (len(w) > 3 and w in text) for w in words)
+
+
 def options_brief(g: OptionGroup) -> list[str]:
     return [f"{o.name_ar} ({o.name_en}) +{o.delta:g}" if o.delta else f"{o.name_ar} ({o.name_en})" for o in g.options.values()]
 
@@ -142,6 +152,7 @@ def options_brief(g: OptionGroup) -> list[str]:
 class Tools:
     def __init__(self, state: OrderState, catalog: Catalog, store: OrderStore, config: dict | None = None):
         self.s, self.cat, self.store = state, catalog, store
+        self.caller_text: str | None = None  # set by the agent each turn; None = no check (direct/tool-level use)
         self.config = config or load_config()
 
     # ------------------------------------------------------------ plumbing
@@ -161,6 +172,16 @@ class Tools:
                "totals": {"branch": after["branch"], "delivery_fee": after["fee"], "eta_minutes": after["eta"],
                           "total": after["total"]}}
         return out
+
+    def _unconfirmed_choice(self, item: Item, sel: dict[str, list[str]]) -> dict | None:
+        """Must-ask options (size/portion/meal) are accepted only if the caller actually said them recently."""
+        if self.caller_text is None:
+            return None
+        for gid, ids in sel.items():
+            if gid in ASK_GROUPS and not all(caller_said(item.groups[gid], oid, self.caller_text) for oid in ids):
+                return {"ok": False, "error": "choice_not_said_by_caller", "group": gid,
+                        "hint": "the caller has not chosen this; ask them", "options": options_brief(item.groups[gid])}
+        return None
 
     def _closed(self) -> dict | None:
         if self.s.confirmed_order_id:
@@ -246,7 +267,9 @@ class Tools:
         hits = self.cat.search(query, max(1, min(limit, 8)))
         return {"ok": True, "branch": b, "results": [
             {"item_id": it.id, "name": it.name_ar, "name_en": it.name_en, "category": it.category_ar,
-             "base_price": it.base_price, "available_here": it.available[b] if b else None} for _, it in hits]}
+             "base_price": it.base_price, "available_here": it.available[b] if b else None,
+             "must_ask": {g.id: options_brief(g) for g in it.groups.values() if g.required and g.id in ASK_GROUPS} or None}
+            for _, it in hits]}
 
     def t_get_item_details(self, item_id: str) -> dict:
         it = self.cat.items.get(item_id)
@@ -290,6 +313,8 @@ class Tools:
         sel, errors, leftovers = resolve_selections(item, selections)
         if errors:
             return {"ok": False, "error": "invalid_selections", "details": errors}
+        if (unsaid := self._unconfirmed_choice(item, sel)):
+            return unsaid
         before = self._snap()
         note = " ".join(x for x in [notes.strip(), *leftovers] if x)
         line = Line(self.s.next_line_id, item.id, qty, sel, note)
@@ -316,6 +341,8 @@ class Tools:
         sel, errors, leftovers = resolve_selections(item, selections)
         if errors:
             return {"ok": False, "error": "invalid_selections", "details": errors}
+        if (unsaid := self._unconfirmed_choice(item, sel)):
+            return unsaid
         before = self._snap()
         if qty is not None:
             line.qty = qty
