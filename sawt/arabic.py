@@ -98,7 +98,7 @@ def digits_to_words(s: str) -> str:
     return "، ".join(_ONES[int(d)] for d in s if d.isdigit())
 
 
-_NUM = re.compile(r"(?<![\w.])(\d+)(?:\.(\d{1,2}))?(?![\w])")
+_NUM = re.compile(r"(?<![\d.])(\d+)(?:\.(\d{1,2}))?(?!\d)(\s*ريال)?")
 
 
 def speakable(text: str) -> str:
@@ -108,10 +108,10 @@ def speakable(text: str) -> str:
     text = text.replace("×", " ")
 
     def repl(m: re.Match) -> str:
-        whole, frac = m.group(1), m.group(2)
+        whole, frac, riyal = m.group(1), m.group(2), m.group(3) or ""
         if len(whole) >= 5 and not frac:
-            return digits_to_words(whole)
-        words = number_to_words(int(whole))
+            return digits_to_words(whole) + riyal
+        words = number_to_words(int(whole)) + riyal
         if frac and int(frac):
             words += f" و{number_to_words(int(frac.ljust(2, '0')))} هللة"
         return words

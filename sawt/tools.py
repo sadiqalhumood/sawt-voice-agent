@@ -5,13 +5,24 @@ Every mutating tool returns compact JSON with fresh derived totals and what chan
 from __future__ import annotations
 
 import difflib
+import json
+import os
 import time
+from pathlib import Path
 from typing import Any
 
 from .arabic import normalize, to_western_digits
 from .data import Catalog, Item, OptionGroup
 from .orders import OrderStore
-from .state import ASK_GROUPS, Line, OrderState, current_step, derive
+from .state import ASK_GROUPS, Line, OrderState, current_step, derive, price_line
+
+CONFIG_DIR = Path(__file__).resolve().parent.parent / "configs"
+
+
+def load_config(path: str | Path | None = None) -> dict:
+    """Versioned agent config (feature flags + prompt addendum). SAWT_CONFIG selects it; default is v1."""
+    path = path or os.environ.get("SAWT_CONFIG") or CONFIG_DIR / "agent.v1.json"
+    return json.loads(Path(path).read_text(encoding="utf-8"))
 
 # Spoken/code-switched option words, scoped per option group: group -> {normalized alias: option_id}
 OPTION_ALIASES: dict[str, dict[str, str]] = {
@@ -129,8 +140,9 @@ def options_brief(g: OptionGroup) -> list[str]:
 
 
 class Tools:
-    def __init__(self, state: OrderState, catalog: Catalog, store: OrderStore):
+    def __init__(self, state: OrderState, catalog: Catalog, store: OrderStore, config: dict | None = None):
         self.s, self.cat, self.store = state, catalog, store
+        self.config = config or load_config()
 
     # ------------------------------------------------------------ plumbing
     def _snap(self) -> dict:
@@ -343,9 +355,35 @@ class Tools:
                  if self.s.service_type == "delivery" else f"استلام من {d['branch_ar']}")
         readback = f"طلبك: {'، و'.join(parts)}. {where}. المجموع {d['total']:g} ريال شامل الضريبة، والوقت المتوقع {d['eta_minutes']} دقيقة. أأكد الطلب؟"
         defaulted = [f"{l['name_ar']}: {', '.join(l['defaulted'])}" for l in d["lines"] if l["defaulted"]]
-        return {"ok": True, "quote_id": d["hash"], "readback_ar": readback, "subtotal": d["subtotal"],
-                "delivery_fee": d["delivery_fee"], "total": d["total"], "eta_minutes": d["eta_minutes"],
-                "defaults_to_mention": defaulted or None}
+        out = {"ok": True, "quote_id": d["hash"], "readback_ar": readback, "subtotal": d["subtotal"],
+               "delivery_fee": d["delivery_fee"], "total": d["total"], "eta_minutes": d["eta_minutes"],
+               "defaults_to_mention": defaulted or None}
+        offer = self._family_addon(d)
+        if offer:
+            out["addon_offer"] = offer
+            self.s.offers_made.append("family_addon")  # recorded when made: it can never be offered twice
+            self.s.log("offer", feature="family_addon", item_id=offer["item_id"])
+        return out
+
+    def _family_addon(self, d: dict) -> dict | None:
+        f = self.config.get("features", {}).get("family_addon", {})
+        if not f.get("enabled") or "family_addon" in self.s.offers_made:
+            return None
+        fo = f.get("family_option", {})
+        is_family = any(l.item_id in f.get("family_item_ids", []) or fo.get("option") in l.selections.get(fo.get("group"), [])
+                        for l in self.s.lines)
+        in_basket = {l.item_id for l in self.s.lines}
+        if not is_family:
+            return None
+        for c in f.get("candidates", []):
+            item = self.cat.items[c["item_id"]]
+            if c["item_id"] in in_basket or not item.available[d["branch_id"]]:
+                continue
+            sel, _, _ = resolve_selections(item, c.get("selections"))
+            price = price_line(Line(0, item.id, c.get("qty", 1), sel), self.cat, d["branch_id"])["line_total"]
+            return {"item_id": item.id, "name": item.name_ar, "selections": c.get("selections"), "qty": c.get("qty", 1),
+                    "price": price, "say_ar": f"تحب تضيف {item.name_ar} للعائلة بـ {price:g} ريال؟"}
+        return None
 
     def t_confirm_order(self, quote_id: str) -> dict:
         d = derive(self.s, self.cat)

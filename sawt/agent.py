@@ -11,7 +11,7 @@ from .data import Catalog
 from .llm import LLMConfigError, LLMError
 from .orders import OrderStore
 from .state import OrderState, current_step, derive, summary
-from .tools import MUTATING, Tools, openai_tools
+from .tools import MUTATING, Tools, load_config, openai_tools
 
 RESTAURANT = "مطعم سفرة"
 GREETING = f"هلا والله، معك {RESTAURANT}. تبي توصيل ولا استلام من الفرع؟"
@@ -43,10 +43,13 @@ class TurnResult:
 
 class Agent:
     def __init__(self, llm, catalog: Catalog, store: OrderStore, session_id: str | None = None,
-                 max_rounds: int = 5, timeout: float = 20.0, retries: int = 1, history_messages: int = 10):
+                 max_rounds: int = 5, timeout: float = 20.0, retries: int = 1, history_messages: int = 10,
+                 config: dict | None = None):
         self.llm, self.catalog, self.store = llm, catalog, store
         self.state = OrderState(session_id or uuid.uuid4().hex[:8])
-        self.tools = Tools(self.state, catalog, store)
+        self.config = config or load_config()
+        self.tools = Tools(self.state, catalog, store, self.config)
+        self.system_prompt = SYSTEM_PROMPT + ("\n- " + self.config["prompt_addendum"] if self.config.get("prompt_addendum") else "")
         self.max_rounds, self.timeout, self.retries, self.history_messages = max_rounds, timeout, retries, history_messages
         self.history: list[dict] = []  # user/assistant texts only; the state block carries the facts
         self.tool_specs = openai_tools()
@@ -90,7 +93,7 @@ class Agent:
         try:
             for rnd in range(self.max_rounds + 1):
                 last_round = rnd == self.max_rounds
-                messages = ([{"role": "system", "content": SYSTEM_PROMPT}, {"role": "system", "content": self.state_block()}]
+                messages = ([{"role": "system", "content": self.system_prompt}, {"role": "system", "content": self.state_block()}]
                             + self.history[-self.history_messages:] + [user_msg] + scratch)
                 resp = self._llm(messages, None if last_round else self.tool_specs)
                 if not resp["tool_calls"] or last_round:

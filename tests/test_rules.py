@@ -117,6 +117,7 @@ def test_speakable_prices_and_order_ids():
     assert "مية وخمسة وعشرين ريال" in out
     assert digits_to_words("482913") in out and "4" not in out
     assert speakable("2 شاورما") == "اثنين شاورما"
+    assert speakable("و1 مويه بـ 74.5 ريال") == "وواحد مويه بـ أربعة وسبعين ريال وخمسين هللة"
 
 
 def test_normalization():

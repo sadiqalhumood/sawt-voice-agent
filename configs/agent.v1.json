@@ -1,0 +1,5 @@
+{
+  "version": "v1",
+  "description": "Baseline production agent.",
+  "features": {"family_addon": {"enabled": false}}
+}

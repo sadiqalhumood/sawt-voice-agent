@@ -5,12 +5,14 @@ exactly as the system prompt requires of a real model.
 
     python scripts/demo_scripted.py            # text + state panel
     python scripts/demo_scripted.py --tts out/demo   # also synthesize each reply with the configured TTS
+    python scripts/demo_scripted.py --audio-in samples/demo --tts out/demo   # full audio loop, LLM decisions scripted
 """
 from __future__ import annotations
 
 import argparse
 import json
 import sys
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -77,6 +79,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--tts", metavar="DIR", help="also write reply_XX audio with the configured TTS")
     ap.add_argument("--orders", default="out/demo_orders.json")
+    ap.add_argument("--audio-in", metavar="DIR", help="transcribe turn_XX.wav with the configured STT and feed the transcript")
     args = ap.parse_args()
     agent = Agent(FakeLLM(script()), Catalog(), OrderStore(args.orders), session_id="demo")
     tts = None
@@ -84,8 +87,20 @@ def main() -> int:
         from sawt.speech import make_tts
         tts = make_tts()
         Path(args.tts).mkdir(parents=True, exist_ok=True)
+    stt = None
+    if args.audio_in:
+        from sawt.speech import make_stt
+        stt = make_stt()
+        print(f"STT={stt.name}  (LLM decisions are scripted; tools, state, STT and TTS are real)")
     print(f"Agent: {agent.greet()}")
+    if tts:
+        print(f"  audio: {tts.synthesize(agent.history[-1]['content'], Path(args.tts) / 'reply_00')}")
     for i, text in enumerate(USER_TURNS, 1):
+        if stt:
+            t0 = time.perf_counter()
+            heard = stt.transcribe(Path(args.audio_in) / f"turn_{i:02d}.wav").strip()
+            print(f"\nSTT heard ({time.perf_counter() - t0:.1f}s): {heard}")
+            text = heard
         res = agent.turn(text)
         print(f"\nCaller [{i}]: {text}\nAgent: {res.reply}")
         print(render(agent, res.tool_calls))

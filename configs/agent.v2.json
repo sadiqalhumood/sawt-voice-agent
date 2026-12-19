@@ -1,0 +1,16 @@
+{
+  "version": "v2",
+  "description": "v1 + offer one relevant add-on with family meals, never repeated.",
+  "features": {
+    "family_addon": {
+      "enabled": true,
+      "family_item_ids": ["grills_09", "chicken_12", "seafood_12"],
+      "family_option": {"group": "portion", "option": "family"},
+      "candidates": [
+        {"item_id": "beverages_02", "selections": ["size=large"], "qty": 1},
+        {"item_id": "desserts_04", "selections": ["portion=sharing"], "qty": 1}
+      ]
+    }
+  },
+  "prompt_addendum": "If get_quote returns addon_offer, after the read-back ask once whether they want it (use addon_offer.say_ar). If they decline, do not mention it again and ask for confirmation."
+}
