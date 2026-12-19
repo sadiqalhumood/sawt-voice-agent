@@ -24,3 +24,13 @@
 - After 5 tool rounds the model is called once more without tools to force a spoken reply.
 - `get_quote` builds the Arabic read-back text deterministically; the model reads it instead of composing totals itself.
 - Restaurant name for the demo: مطعم سفرة (fictional).
+- Local STT default = mlx-whisper with whisper-large-v3-turbo on Apple Silicon (fast on an 8 GB M1); faster-whisper elsewhere.
+- WAV files are decoded with stdlib `wave` + numpy and resampled to 16 kHz, because the Homebrew ffmpeg on this Mac is broken (missing libx265) and Whisper's loader shells out to ffmpeg.
+- Whisper gets a short vocabulary prompt (menu words + neighborhoods) and `language="ar"`.
+- Offline TTS = macOS `say -v Majed` (ar_001) to 22.05 kHz WAV; replies pass through `speakable()` first.
+- Test audio is synthesized with the same Majed voice (scripts/make_sample_audio.py); results are labeled as synthetic, not real callers.
+- The no-key demo keeps real STT, tools, state and TTS, and scripts only the LLM's decisions (clearly printed).
+- Family add-on lives in versioned configs (configs/agent.v1.json off, agent.v2.json on); `SAWT_CONFIG` selects; default v1.
+- The add-on is offered from `get_quote` and recorded in `offers_made` the moment it is offered, so a repeat is impossible regardless of what the LLM does.
+- Add-on candidates: large soft drink, then لقيمات sharing if the drink is unavailable at the branch; nothing is offered if a candidate is already in the basket.
+- scripts/compare_configs.py replays evals/cases.json (deterministic tool sequences with expected outcomes) under two configs and prints IMPROVED/REGRESSED.

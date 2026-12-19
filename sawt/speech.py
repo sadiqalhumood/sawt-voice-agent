@@ -23,6 +23,25 @@ STT_PROMPT = "مكالمة طلب من مطعم: شاورما، برجر، كب�
 
 
 # ---------------------------------------------------------------- STT
+def load_wav_16k(path: Path):
+    """Read a PCM WAV into float32 mono 16 kHz with the stdlib + numpy (no ffmpeg needed)."""
+    import wave
+
+    import numpy as np
+    with wave.open(str(path), "rb") as w:
+        sr, ch, width, n = w.getframerate(), w.getnchannels(), w.getsampwidth(), w.getnframes()
+        raw = w.readframes(n)
+    if width != 2:
+        raise ValueError(f"{path}: expected 16-bit PCM WAV")
+    audio = np.frombuffer(raw, dtype=np.int16).astype(np.float32) / 32768.0
+    if ch > 1:
+        audio = audio.reshape(-1, ch).mean(axis=1)
+    if sr != 16000:
+        t_new = np.arange(0, len(audio) * 16000 // sr) * (sr / 16000)
+        audio = np.interp(t_new, np.arange(len(audio)), audio).astype(np.float32)
+    return audio
+
+
 class MLXWhisperSTT:
     def __init__(self, model: str | None = None):
         import mlx_whisper  # noqa: F401  (fail fast if missing)
@@ -31,7 +50,7 @@ class MLXWhisperSTT:
 
     def transcribe(self, path: Path) -> str:
         import mlx_whisper
-        return mlx_whisper.transcribe(str(path), path_or_hf_repo=self.model, language="ar",
+        return mlx_whisper.transcribe(load_wav_16k(path), path_or_hf_repo=self.model, language="ar",
                                       initial_prompt=STT_PROMPT, temperature=0.0)["text"]
 
 
@@ -42,7 +61,7 @@ class FasterWhisperSTT:
         self.model, self.name = WhisperModel(name, compute_type="int8"), f"faster-whisper:{name}"
 
     def transcribe(self, path: Path) -> str:
-        segments, _ = self.model.transcribe(str(path), language="ar", initial_prompt=STT_PROMPT, beam_size=1)
+        segments, _ = self.model.transcribe(load_wav_16k(path), language="ar", initial_prompt=STT_PROMPT, beam_size=1)
         return " ".join(s.text for s in segments)
 
 

@@ -1,0 +1,1 @@
+mlx-whisper:mlx-community/whisper-large-v3-turbo: WER 18.5%  CER 10.8%  n=10  latency median 1.48s  max 1.59s (normalized text: no diacritics, unified alef/ya/ta, western digits)
