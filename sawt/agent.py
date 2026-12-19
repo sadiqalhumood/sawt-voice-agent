@@ -21,6 +21,14 @@ SAFE_REPLY = "تمام. تبي تضيف شي ثاني ولا أقرأ لك ال�
 _NUMBER = re.compile(r"\d+(?:\.\d+)?")
 
 
+_CONFIRM_CLAIM = re.compile(r"تم\s*تأكيد|أكدت\s*(?:لك\s*)?الطلب|أؤكد\s*(?:لك\s*)?الطلب|طلبك\s*(?:تم\s*)?تأكد|رقم\s*(?:ال)?طلب(?:ك)?\s*(?:هو\s*)?\d")
+
+
+def claims_confirmation(reply: str) -> bool:
+    """The reply tells the caller the order is placed (only allowed after confirm_order succeeded)."""
+    return bool(_CONFIRM_CLAIM.search(to_western_digits(reply)))
+
+
 def unsupported_numbers(reply: str, evidence: str) -> list[str]:
     """Numbers the model said that appear nowhere in the state block, tool results or caller text (likely invented)."""
     known = {float(n) for n in _NUMBER.findall(to_western_digits(evidence))}
@@ -35,11 +43,12 @@ Rules:
 - Find items with search_menu, then add_item with the item_id. If a result has ask_caller, ask the caller that choice. Pass the caller's option words in selections (e.g. ["large","meal","بدون حار"]).
 - Corrections change the existing line (update_item / remove_item with its line_id); never add a duplicate line for a correction.
 - If a line is flagged unavailable, tell the caller and ask whether to remove or replace it. Never remove items without the caller's consent.
-- When the caller is done ordering, call get_quote and read back its readback_ar (mention defaults_to_mention briefly).
+- When the caller is done ordering, call get_quote and read back its readback_ar. Mention defaults_applied only if the caller asks about options.
 - Call confirm_order only after a clear yes to the latest read-back, with that quote_id. Any change after the read-back needs a new get_quote and read-back.
 - Complaint -> log_complaint. Caller asks for a human/employee -> request_human. Both end the ordering.
 - If a tool returns ok=false, fix the call or ask the caller; never mention internal errors or tool names.
-- Write prices as digits followed by ريال; the voice layer pronounces them."""
+- Write prices as digits followed by ريال; the voice layer pronounces them.
+- Never say the order is confirmed or give an order number unless confirm_order returned ok=true in this conversation."""
 
 
 @dataclass
@@ -114,11 +123,14 @@ class Agent:
                                         + [m["content"] for m in self.history if m["role"] == "user"]
                                         + [m["content"] for m in scratch if m["role"] == "tool"])
                     bad = unsupported_numbers(reply, evidence)
+                    if not self.state.confirmed_order_id and claims_confirmation(reply):
+                        bad = bad + ["<confirmation claimed but no order exists>"]
                     if bad and not last_round and not any(m.get("guard") for m in scratch):
                         self.state.log("number_guard", numbers=bad)
                         scratch += [{"role": "assistant", "content": reply},
-                                    {"role": "user", "guard": True, "content": f"[system check] Your reply used numbers {bad} that are not in "
-                                     "the STATE block or tool results. Never invent prices or totals: call a tool, or reply without them."}]
+                                    {"role": "user", "guard": True, "content": f"[system check] Your reply contains unsupported facts {bad}: numbers "
+                                     "must come from the STATE block or tool results, and the order is confirmed only after confirm_order "
+                                     "returns ok. Call the right tool, or reply without those facts."}]
                         continue
                     if bad:
                         self.state.log("number_guard_replaced", numbers=bad)

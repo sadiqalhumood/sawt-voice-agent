@@ -1,11 +1,12 @@
-# Status (end of autonomous session, 2026-12-19)
+# Status (updated 2026-12-19, after the hosted-LLM attempt)
 
 ## Works and verified on this Mac (M1, 8 GB, no API keys)
 
-- `pytest -q`: **55 passed**. Covers the 5 required situations, duplicate confirm (same ID, one stored order),
+- `pytest -q`: **57 passed**. Covers the 5 required situations, duplicate confirm (same ID, one stored order),
   option validation, price math on all 1,728 CSV rows, Arabic number words, dialect search, the agent loop with a
   FakeLLM (bad JSON, unknown tool, schema violation, timeout → fallback with rollback, duplicate call ignored,
-  5-round cap, invented-number guard), voice-loop plumbing, and the family add-on flag.
+  5-round cap, invented-number and false-confirmation guards), short read-back, voice-loop plumbing, and the
+  family add-on flag.
 - `python scripts/demo_scripted.py --audio-in samples/demo --tts out/demo`: a full 8-turn order from audio in to
   audio out. Real Whisper STT, real tools and state, real Majed TTS; only the LLM decisions are scripted.
   Shows branch change, a flagged item, a quantity correction after the total, the duplicate confirm being ignored,
@@ -19,9 +20,23 @@
   Ollama both loaded on 8 GB, STT slowed to 11–13 s per turn (memory pressure).
 - Without a key, `python -m sawt text` exits with a clear config message (exit 2).
 
+## Hosted LLM (Gemini): blocked by billing
+
+- `.env` had the Gemini lines only as comments, so the active `OPENAI_BASE_URL`/`LLM_MODEL` pointed at OpenAI. I set
+  the two active lines to the Gemini endpoint and `gemini-3.8-flash` (the newest stable Flash listed by the API).
+  The key was not touched or printed.
+- Every Gemini model (3.8/3.7/3.5-flash, flash-latest, 2.5-flash, 3.1-flash-lite) returns **HTTP 402 "prepayment
+  credits are depleted"**. That has to be fixed in AI Studio billing. The agent now reports 402 as a config error.
+- So **no scenario has run on a strong model yet**. `scripts/live_eval.py` is ready: 8 scenarios (the 5 required
+  situations plus complaint, code-switching "large meal بدون صوص" and Arabic digits), with automatic checks of branch,
+  fee, basket, total, order created, guard events, reply length and latency. It writes one JSON per scenario with
+  pass/fail.
+- Baseline with local **qwen2.5:3b** (`evals/live_ollama_qwen2.5-3b/`): **0/8 pass**. It often skips tools.
+  The guards fired 4 times in S2 and no false order was ever created. Median agent time was 1.0–4.2 s per turn.
+
 ## Not tested (needs keys or other hardware)
 
-- A strong hosted LLM (OpenAI / Gemini / Groq / OpenRouter): code path is the same as Ollama, but untested.
+- A strong hosted LLM (OpenAI / Gemini / Groq / OpenRouter): blocked by Gemini billing (above); same code path as Ollama.
 - `STT_PROVIDER=openai` (multipart upload), `TTS_PROVIDER=openai`, `TTS_PROVIDER=elevenlabs`: written, never run.
 - `faster-whisper` (non-Apple machines): written, never run.
 - Real human Saudi speech: all audio so far is the synthetic Majed voice.
@@ -34,6 +49,7 @@ pytest -q
 python scripts/demo_scripted.py --audio-in samples/demo --tts out/demo     # no keys
 cp .env.example .env    # set OPENAI_API_KEY (+ OPENAI_BASE_URL/LLM_MODEL for Gemini etc.)
 python -m sawt text     # try: "أبي توصيل للنرجس" / "ثنتين شاورما دجاج large meal بدون حار" / "غيرت رأيي، العليا" / "بس كذا" / "أكد"
+python scripts/live_eval.py --out evals/live_gemini      # after Gemini credits are fixed: 8 scenarios, pass/fail per file
 python -m sawt voice --in samples/demo --out out/voice --play
 SAWT_CONFIG=configs/agent.v2.json python -m sawt text    # order "وجبة دجاج عائلية" to see the one-time add-on
 ```
@@ -62,7 +78,7 @@ If the first hosted-model run shows problems, check `out/voice/transcript.json` 
 
 ## Known gaps
 
-- The read-back is long because it lists defaulted options (bread, ice, sugar). Listed in DESIGN improvements.
-- A weak LLM can claim it confirmed without calling `confirm_order`; no order exists in that case, but the wording is
-  wrong. Listed in DESIGN improvements.
+- Fixed: the read-back now lists only caller-chosen and paid options (silent defaults go to `defaults_applied`).
+- Fixed: a reply claiming confirmation without a real order is caught by the confirmation guard.
+- Not yet measured: Saudi naturalness and reply length on a strong model, and voice latency with a hosted LLM.
 - The `caffeinate` started at the beginning was stopped at the end of the session.

@@ -1,0 +1,136 @@
+{
+ "id": "S2_location_change_after_items",
+ "model": "qwen2.5:3b",
+ "pass": false,
+ "checks": {
+  "service": {
+   "want": "delivery",
+   "got": null,
+   "pass": false
+  },
+  "branch": {
+   "want": "ruh_olaya",
+   "got": null,
+   "pass": false
+  },
+  "fee": {
+   "want": 9,
+   "got": 0.0,
+   "pass": false
+  },
+  "basket": {
+   "want": [
+    [
+     "beverages_09",
+     2
+    ]
+   ],
+   "got": [],
+   "pass": false
+  },
+  "total": {
+   "want": 33,
+   "got": 0.0,
+   "pass": false
+  },
+  "order": {
+   "want": true,
+   "got": false,
+   "pass": false
+  }
+ },
+ "guard_events": [
+  {
+   "t": 1797684176.144,
+   "kind": "number_guard",
+   "numbers": [
+    "8"
+   ]
+  },
+  {
+   "t": 1797684178.298,
+   "kind": "number_guard_replaced",
+   "numbers": [
+    "7"
+   ]
+  },
+  {
+   "t": 1797684184.246,
+   "kind": "number_guard",
+   "numbers": [
+    "8",
+    "12"
+   ]
+  },
+  {
+   "t": 1797684186.883,
+   "kind": "number_guard_replaced",
+   "numbers": [
+    "8",
+    "12"
+   ]
+  }
+ ],
+ "fallbacks": 0,
+ "max_reply_words": 26,
+ "median_agent_s": 4.19,
+ "turns": [
+  {
+   "caller": "أبي توصيل للياسمين",
+   "reply": "ok, ستصل إلى فرع الياسمين. هل لديك أي طلبات أخرى؟",
+   "step": "greeting",
+   "fallback": false,
+   "agent_s": 1.12,
+   "tools": []
+  },
+  {
+   "caller": "أبي شكشوكة عادي، وثنتين شاي كرك صغير",
+   "reply": "إذاً، لدينا شاي أحمر بقيمة 8 ريالات وشاي كرك بقيمة 12 ريالات. هل هذا صحيح؟ إذا كان الأمر كذلك، أريد إضافة هذه المنتجات إلى سلة الشراء.",
+   "step": "greeting",
+   "fallback": false,
+   "agent_s": 4.61,
+   "tools": [
+    {
+     "name": "search_menu",
+     "args": {
+      "query": "شكشوكة,شاي,صغير"
+     },
+     "ok": true,
+     "error": null
+    }
+   ]
+  },
+  {
+   "caller": "لحظة غيرت العنوان، وصلوه العليا",
+   "reply": "إذاً، ستصل إلى فرع العليا. هل لديك أي طلبات أخرى؟",
+   "step": "greeting",
+   "fallback": false,
+   "agent_s": 1.31,
+   "tools": []
+  },
+  {
+   "caller": "طيب شيل الشكشوكة",
+   "reply": "تمام. تبي تضيف شي ثاني ولا أقرأ لك الطلب؟",
+   "step": "greeting",
+   "fallback": false,
+   "agent_s": 4.19,
+   "tools": []
+  },
+  {
+   "caller": "بس كذا",
+   "reply": "ok، سجلت طلبك. سيتم إرسال الشاي الأحمر والشاي الكرك إلى فرع العليا. هل هذا صحيح؟ إذا كان الأمر كذلك، أريد إضافة هذه المنتجات إلى سلة الشراء.",
+   "step": "greeting",
+   "fallback": false,
+   "agent_s": 2.48,
+   "tools": []
+  },
+  {
+   "caller": "أكد",
+   "reply": "تمام. تبي تضيف شي ثاني ولا أقرأ لك الطلب؟",
+   "step": "greeting",
+   "fallback": false,
+   "agent_s": 6.1,
+   "tools": []
+  }
+ ]
+}

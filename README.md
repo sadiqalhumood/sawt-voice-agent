@@ -24,7 +24,7 @@ The menu CSV is at `data/menu.csv`. `data/branches.json` and `data/zones.json` a
 ## Run
 
 ```bash
-pytest -q                                         # 55 tests, no network, no models
+pytest -q                                         # 57 tests, no network, no models
 
 # No API keys needed:
 python scripts/demo_scripted.py                   # one full order through the real agent loop; LLM decisions scripted
@@ -32,6 +32,7 @@ python scripts/make_sample_audio.py               # (re)generate samples/ with m
 python scripts/demo_scripted.py --audio-in samples/demo --tts out/demo   # audio in -> Whisper -> tools -> Majed audio out
 python scripts/eval_stt.py samples/stt_eval       # WER/CER + latency of the local STT
 python scripts/compare_configs.py configs/agent.v1.json configs/agent.v2.json   # release diff for the add-on
+python scripts/live_eval.py --out evals/live_gemini   # needs an LLM: 8 scripted Saudi scenarios, auto-checked final state
 
 # With an LLM (copy .env.example to .env and set OPENAI_API_KEY, or use a local Ollama model):
 python -m sawt text                               # type Arabic, see the state panel after each turn
@@ -49,7 +50,7 @@ fee, ETA, basket with prices, total, quote, order ID, and the tool calls made.
 |---|---|---|
 | `OPENAI_API_KEY` | none | LLM key (not needed for a `localhost` base URL) |
 | `OPENAI_BASE_URL` | `https://api.openai.com/v1` | any OpenAI-compatible endpoint: OpenAI, Gemini, Groq, OpenRouter, Ollama |
-| `LLM_MODEL` | `gpt-4o-mini` | chat model with tool calling |
+| `LLM_MODEL` | `gpt-4o-mini` | chat model with tool calling (Gemini: `gemini-3.8-flash`) |
 | `STT_PROVIDER` | `auto` | `auto` (mlx-whisper on Apple Silicon, else faster-whisper), `mlx`, `faster-whisper`, `openai` |
 | `STT_MODEL` | per provider | e.g. `mlx-community/whisper-large-v3-turbo`, `gpt-4o-transcribe`, `whisper-1` |
 | `STT_BASE_URL`, `STT_API_KEY` | LLM values | separate endpoint/key for `STT_PROVIDER=openai` |

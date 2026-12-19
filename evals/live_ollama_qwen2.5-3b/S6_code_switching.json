@@ -1,0 +1,54 @@
+{
+ "id": "S6_code_switching",
+ "model": "qwen2.5:3b",
+ "pass": false,
+ "checks": {
+  "branch": {
+   "want": "ruh_olaya",
+   "got": null,
+   "pass": false
+  },
+  "basket": {
+   "want": [
+    [
+     "sandwiches_04",
+     1
+    ]
+   ],
+   "got": [],
+   "pass": false
+  },
+  "meal": {
+   "want": "meal",
+   "got": null,
+   "pass": false
+  },
+  "note_has": {
+   "want": "صوص",
+   "got": null,
+   "pass": false
+  }
+ },
+ "guard_events": [],
+ "fallbacks": 1,
+ "max_reply_words": 9,
+ "median_agent_s": 1.02,
+ "turns": [
+  {
+   "caller": "استلام من العليا",
+   "reply": "حسناً، من فضلك اختر ما تريد من الطلب.",
+   "step": "greeting",
+   "fallback": false,
+   "agent_s": 1.02,
+   "tools": []
+  },
+  {
+   "caller": "أبي برجر دجاج كرسبي large meal بدون صوص",
+   "reply": "المعذرة، ما وضح الصوت عندي. ممكن تعيدها لو سمحت؟",
+   "step": "greeting",
+   "fallback": true,
+   "agent_s": 0.55,
+   "tools": []
+  }
+ ]
+}

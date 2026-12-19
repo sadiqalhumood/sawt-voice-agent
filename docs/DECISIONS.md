@@ -38,3 +38,8 @@
 - Number guard: numbers in a reply must appear in the state block, tool results or caller text; one correction round, then a neutral reply. Added after qwen2.5:3b invented prices.
 - Local LLM smoke test uses Ollama `qwen2.5:3b` (fits the 8 GB M1). It proves the HTTP/tool-calling path works; it is too weak to complete orders and is not the recommendation.
 - Sample WAVs (2.3 MB) are committed so the demo runs without regenerating; `out/` is gitignored.
+- Hosted LLM default for Gemini: `gemini-3.8-flash` (newest stable Flash in the models list); blocked by HTTP 402 billing on this account.
+- HTTP 401/403/402 from the LLM are config errors (no retry), and the response body is never echoed because providers include masked keys in it.
+- Read-back says only options the caller chose or that cost extra; 0-price defaults are reported to the model as `defaults_applied`, said only if asked.
+- Confirmation guard: replies claiming the order is placed are allowed only after `confirm_order` succeeded (same correction-then-neutral-reply flow as the number guard).
+- Live evaluation lives in scripts/live_eval.py with automatic final-state checks; per-model results go in evals/live_<model>/.

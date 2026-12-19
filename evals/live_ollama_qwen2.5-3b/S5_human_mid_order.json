@@ -1,0 +1,47 @@
+{
+ "id": "S5_human_mid_order",
+ "model": "qwen2.5:3b",
+ "pass": false,
+ "checks": {
+  "step": {
+   "want": "handoff",
+   "got": "greeting",
+   "pass": false
+  },
+  "order": {
+   "want": false,
+   "got": false,
+   "pass": true
+  }
+ },
+ "guard_events": [],
+ "fallbacks": 1,
+ "max_reply_words": 14,
+ "median_agent_s": 1.11,
+ "turns": [
+  {
+   "caller": "أبي توصيل للروضة في جدة",
+   "reply": "طلب التوصيل إلى منطقة الروضة في جدة. هل تحتاج إلى شيء آخر قبل ذلك؟",
+   "step": "greeting",
+   "fallback": false,
+   "agent_s": 1.11,
+   "tools": []
+  },
+  {
+   "caller": "مندي دجاج فردي",
+   "reply": "سأبحث عن الدجاج الفردي. هل ترغب في حجم معين أو بدون حرارة؟",
+   "step": "greeting",
+   "fallback": false,
+   "agent_s": 1.22,
+   "tools": []
+  },
+  {
+   "caller": "لا خلاص، أبي أكلم موظف لو سمحت",
+   "reply": "المعذرة، ما وضح الصوت عندي. ممكن تعيدها لو سمحت؟",
+   "step": "greeting",
+   "fallback": true,
+   "agent_s": 0.5,
+   "tools": []
+  }
+ ]
+}

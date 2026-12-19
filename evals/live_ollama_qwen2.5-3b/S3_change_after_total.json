@@ -1,0 +1,88 @@
+{
+ "id": "S3_change_after_total",
+ "model": "qwen2.5:3b",
+ "pass": false,
+ "checks": {
+  "service": {
+   "want": "pickup",
+   "got": null,
+   "pass": false
+  },
+  "branch": {
+   "want": "ruh_narjis",
+   "got": null,
+   "pass": false
+  },
+  "fee": {
+   "want": 0,
+   "got": 0.0,
+   "pass": true
+  },
+  "basket": {
+   "want": [
+    [
+     "sandwiches_01",
+     1
+    ]
+   ],
+   "got": [],
+   "pass": false
+  },
+  "total": {
+   "want": 46,
+   "got": 0.0,
+   "pass": false
+  },
+  "order": {
+   "want": true,
+   "got": false,
+   "pass": false
+  }
+ },
+ "guard_events": [],
+ "fallbacks": 2,
+ "max_reply_words": 15,
+ "median_agent_s": 1.4,
+ "turns": [
+  {
+   "caller": "استلام من فرع النرجس",
+   "reply": "تم التأكيد على الاستلام من فرع النرجس. هل لديك أي طلبات أخرى؟",
+   "step": "greeting",
+   "fallback": false,
+   "agent_s": 1.4,
+   "tools": []
+  },
+  {
+   "caller": "أبي ثنتين برجر لحم كلاسيك وجبة، ولقيمات فردي",
+   "reply": "المعذرة، ما وضح الصوت عندي. ممكن تعيدها لو سمحت؟",
+   "step": "greeting",
+   "fallback": true,
+   "agent_s": 0.63,
+   "tools": []
+  },
+  {
+   "caller": "بس كذا",
+   "reply": "حسنًا، لا توجد طلبات إضافية حالياً. كيف يمكنني مساعدتك أكثر؟",
+   "step": "greeting",
+   "fallback": false,
+   "agent_s": 1.57,
+   "tools": []
+  },
+  {
+   "caller": "لا، خل البرجر واحد بس وشيل اللقيمات",
+   "reply": "المعذرة، ما وضح الصوت عندي. ممكن تعيدها لو سمحت؟",
+   "step": "greeting",
+   "fallback": true,
+   "agent_s": 0.52,
+   "tools": []
+  },
+  {
+   "caller": "تمام أكد",
+   "reply": "تم التأكيد. سأدي على الاستلام من فرع النرجس. هل لديك أي تعليقات أخرى قبل الانتهاء؟",
+   "step": "greeting",
+   "fallback": false,
+   "agent_s": 1.55,
+   "tools": []
+  }
+ ]
+}

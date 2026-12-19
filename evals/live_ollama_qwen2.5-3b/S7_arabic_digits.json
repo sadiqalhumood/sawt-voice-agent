@@ -1,0 +1,58 @@
+{
+ "id": "S7_arabic_digits",
+ "model": "qwen2.5:3b",
+ "pass": false,
+ "checks": {
+  "branch": {
+   "want": "ruh_narjis",
+   "got": null,
+   "pass": false
+  },
+  "fee": {
+   "want": 9,
+   "got": 0.0,
+   "pass": false
+  },
+  "basket": {
+   "want": [
+    [
+     "beverages_01",
+     3
+    ]
+   ],
+   "got": [],
+   "pass": false
+  }
+ },
+ "guard_events": [],
+ "fallbacks": 0,
+ "max_reply_words": 15,
+ "median_agent_s": 2.94,
+ "turns": [
+  {
+   "caller": "توصيل للنرجس",
+   "reply": "حسناً، ستوصيل إلى النرجس. هل لديك أي شيء أحتاج أن أسأل عن قبل وضع الطلب؟",
+   "step": "greeting",
+   "fallback": false,
+   "agent_s": 1.49,
+   "tools": []
+  },
+  {
+   "caller": "أبي ٣ مويه صغير",
+   "reply": "عذراً، المياه المعدنية غير متاحة في الفرع الحالي. هل تود شراء شيء آخر؟",
+   "step": "greeting",
+   "fallback": false,
+   "agent_s": 2.94,
+   "tools": [
+    {
+     "name": "search_menu",
+     "args": {
+      "query": "ميه صغير"
+     },
+     "ok": true,
+     "error": null
+    }
+   ]
+  }
+ ]
+}

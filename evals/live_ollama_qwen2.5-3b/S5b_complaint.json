@@ -1,0 +1,31 @@
+{
+ "id": "S5b_complaint",
+ "model": "qwen2.5:3b",
+ "pass": false,
+ "checks": {
+  "step": {
+   "want": "complaint",
+   "got": "greeting",
+   "pass": false
+  },
+  "order": {
+   "want": false,
+   "got": false,
+   "pass": true
+  }
+ },
+ "guard_events": [],
+ "fallbacks": 0,
+ "max_reply_words": 9,
+ "median_agent_s": 1.62,
+ "turns": [
+  {
+   "caller": "عندي شكوى، طلبي أمس وصل بارد ورقمه ٤٥٦٧٨٩",
+   "reply": "$log_complaint {\"summary\": \"طلب برد رقم الطلب: 456789\", \"order_ref\": \"456789\"}",
+   "step": "greeting",
+   "fallback": false,
+   "agent_s": 1.62,
+   "tools": []
+  }
+ ]
+}

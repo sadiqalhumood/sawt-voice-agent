@@ -106,6 +106,9 @@ call; it does not grow with the length of the call.
   words. Otherwise the model gets one correction round, and if it still invents a number the reply is replaced with a
   neutral line ("تمام. تبي تضيف شي ثاني ولا أقرأ لك الطلب؟"). This was added after a local 3B model invented
   prices.
+- **Confirmation guard**: a reply that says the order is confirmed ("تم تأكيد…", "رقم الطلب 123…") while no order
+  exists gets the same correction round, then the neutral line. Added after qwen2.5:3b said "أؤكد الطلب" without
+  calling `confirm_order`.
 - After 5 tool rounds the model is called once without tools, which forces a spoken reply.
 - An empty transcript never reaches the LLM.
 
@@ -115,10 +118,10 @@ call; it does not grow with the length of the call.
 |---|---|
 | step, branch from zone, fee, ETA, availability | what the caller means (intent, corrections, short answers) |
 | option resolution (لارج/large/كبير, ميل/وجبة, بدون حار), min/max rules, defaults | which tool to call, and with which item_id or line_id |
-| prices, totals, read-back text, quote hash | phrasing the Arabic reply |
+| prices, totals, read-back text (caller-chosen and paid options only; silent defaults omitted), quote hash | phrasing the Arabic reply |
 | order creation and idempotency, complaint/handoff gating | when to ask a clarifying question |
 | spoken numbers (125 → مية وخمسة وعشرين), digit-by-digit IDs | |
-| number guard on replies, offer-once for the add-on (`offers_made`) | |
+| number and confirmation guards on replies, offer-once for the add-on (`offers_made`) | |
 
 ## What I'd improve before real customers
 
@@ -126,11 +129,7 @@ call; it does not grow with the length of the call.
    on transcript WER, tool-call accuracy and order correctness. Current tests use typed text and one synthetic voice.
 2. **Streaming and barge-in**: streaming STT/TTS with voice activity detection so the caller can interrupt. Today
    each turn is a complete file.
-3. **Read-back length**: the read-back lists every chosen option, including defaults. Group defaults and say
-   "تقدر تغيرها" instead.
-4. **Claims without tools**: a weak model can say "أكدت الطلب" without calling `confirm_order` (seen with
-   qwen2.5:3b). Add a guard that blocks confirmation or order-ID wording unless the state has an order ID.
-5. **Number understanding**: deterministic parsing of spoken quantities (ثنتين، ثلاث حبات) before the LLM, plus
+3. **Number understanding**: deterministic parsing of spoken quantities (ثنتين، ثلاث حبات) before the LLM, plus
    confirmation for large quantities.
-6. **Persistence and concurrency**: SQLite or Postgres instead of a JSON file, plus a real POS integration.
-7. **Safety**: PII handling for addresses, rate limits, and an operator dashboard for handoffs and complaints.
+4. **Persistence and concurrency**: SQLite or Postgres instead of a JSON file, plus a real POS integration.
+5. **Safety**: PII handling for addresses, rate limits, and an operator dashboard for handoffs and complaints.

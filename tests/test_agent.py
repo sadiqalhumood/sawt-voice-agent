@@ -109,3 +109,9 @@ def test_invented_price_twice_is_replaced_with_safe_reply(catalog, store):
 def test_numbers_from_tools_are_allowed(catalog, store):
     a = make(catalog, store, [call(("set_delivery_location", {"area": "حطين"})), say("رسوم التوصيل 12 ريال، والوقت 40 دقيقة")])
     assert a.turn("وصلوه حطين").reply.startswith("رسوم التوصيل 12")
+
+
+def test_confirmation_claim_without_order_is_blocked(catalog, store):
+    from sawt.agent import SAFE_REPLY
+    a = make(catalog, store, [say("تم تأكيد طلبك، بالعافية"), say("أبشر، أكدت لك الطلب")])
+    assert a.turn("أكد").reply == SAFE_REPLY and a.state.confirmed_order_id is None

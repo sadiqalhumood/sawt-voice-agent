@@ -123,3 +123,12 @@ def test_speakable_prices_and_order_ids():
 def test_normalization():
     assert normalize("شَاوَرْمَة إضافيّة") == "شاورمه اضافيه"
     assert normalize_transcript("أبي ٢ شاورما") == "أبي 2 شاورما"
+
+
+def test_readback_lists_chosen_options_not_silent_defaults(tools):
+    ok(tools.call("set_pickup_branch", {"branch": "الملقا"}))
+    ok(tools.call("add_item", {"item_id": "sandwiches_07", "qty": 2, "selections": ["meal", "بدون حار"]}))
+    q = ok(tools.call("get_quote", {}))
+    assert "وجبة مع بطاطس ومشروب" in q["readback_ar"] and "بدون حار" in q["readback_ar"]
+    assert "بريوش" not in q["readback_ar"]          # defaulted bread is not read back...
+    assert "بريوش" in q["defaults_applied"][0]       # ...but is reported to the model

@@ -43,9 +43,11 @@ class OpenAICompatLLM:
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 data = json.loads(r.read())
         except urllib.error.HTTPError as e:
+            if e.code in (401, 403):  # never echo the body: providers include (masked) keys in it
+                raise LLMConfigError(f"LLM auth failed ({e.code}) at {self.base_url}: check OPENAI_API_KEY / OPENAI_BASE_URL") from e
+            if e.code == 402:
+                raise LLMConfigError(f"LLM provider refused for billing (402) at {self.base_url}: add credits or use another provider") from e
             detail = e.read()[:300].decode(errors="replace")
-            if e.code in (401, 403):
-                raise LLMConfigError(f"LLM auth failed ({e.code}): {detail}") from e
             raise LLMError(f"HTTP {e.code}: {detail}") from e
         except (urllib.error.URLError, socket.timeout, TimeoutError, ConnectionError) as e:
             raise LLMError(f"LLM unreachable or timed out: {e}") from e

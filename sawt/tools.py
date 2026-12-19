@@ -348,16 +348,18 @@ class Tools:
         self.s.log("quote", hash=d["hash"], total=d["total"])
         parts = []
         for l in d["lines"]:
-            opts = "، ".join(o["ar"] for o in l["options"])
+            # Read back what the caller chose and anything that costs extra; silent 0-price defaults stay out.
+            opts = "، ".join(o["ar"] for o in l["options"] if o["group"] not in l["defaulted"] or o["delta"])
             parts.append(f"{l['qty']} {l['name_ar']}" + (f" ({opts})" if opts else "") +
                          (f" - ملاحظة: {l['notes']}" if l["notes"] else "") + f" بـ {l['line_total']:g} ريال")
         where = (f"توصيل إلى {d['zone_ar']} من {d['branch_ar']}، رسوم التوصيل {d['delivery_fee']:g} ريال"
                  if self.s.service_type == "delivery" else f"استلام من {d['branch_ar']}")
         readback = f"طلبك: {'، و'.join(parts)}. {where}. المجموع {d['total']:g} ريال شامل الضريبة، والوقت المتوقع {d['eta_minutes']} دقيقة. أأكد الطلب؟"
-        defaulted = [f"{l['name_ar']}: {', '.join(l['defaulted'])}" for l in d["lines"] if l["defaulted"]]
+        defaulted = [f"{l['name_ar']}: " + "، ".join(o["ar"] for o in l["options"] if o["group"] in l["defaulted"])
+                     for l in d["lines"] if l["defaulted"]]
         out = {"ok": True, "quote_id": d["hash"], "readback_ar": readback, "subtotal": d["subtotal"],
                "delivery_fee": d["delivery_fee"], "total": d["total"], "eta_minutes": d["eta_minutes"],
-               "defaults_to_mention": defaulted or None}
+               "defaults_applied": defaulted or None}
         offer = self._family_addon(d)
         if offer:
             out["addon_offer"] = offer
