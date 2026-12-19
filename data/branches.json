@@ -1,0 +1,6 @@
+[
+  {"id": "ruh_olaya", "city": "riyadh", "name_ar": "فرع العليا", "name_en": "Olaya", "aliases": ["العليا", "عليا", "olaya", "al olaya"], "prep_minutes": 20},
+  {"id": "ruh_narjis", "city": "riyadh", "name_ar": "فرع النرجس", "name_en": "Narjis", "aliases": ["النرجس", "نرجس", "narjis", "al narjis", "nargis"], "prep_minutes": 20},
+  {"id": "ruh_malqa", "city": "riyadh", "name_ar": "فرع الملقا", "name_en": "Malqa", "aliases": ["الملقا", "ملقا", "الملقى", "malqa", "al malqa"], "prep_minutes": 20},
+  {"id": "jed_rawdah", "city": "jeddah", "name_ar": "فرع الروضة بجدة", "name_en": "Rawdah (Jeddah)", "aliases": ["الروضة", "روضة", "جدة", "جده", "rawdah", "rawda", "jeddah"], "prep_minutes": 20}
+]

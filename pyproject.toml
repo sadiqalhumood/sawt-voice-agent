@@ -1,0 +1,15 @@
+[project]
+name = "sawt"
+version = "0.1.0"
+description = "Arabic voice ordering agent for a multi-branch restaurant (Sawt take-home)"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+stt-mlx = ["mlx-whisper>=0.4"]
+stt-cpu = ["faster-whisper>=1.0"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "tests"]

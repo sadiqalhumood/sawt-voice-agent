@@ -1,0 +1,16 @@
+[
+  {"id": "olaya", "city": "riyadh", "name_ar": "العليا", "name_en": "Olaya", "branch_id": "ruh_olaya", "fee": 9, "travel_minutes": 15, "aliases": ["عليا", "olaya", "al olaya"]},
+  {"id": "sulaimaniyah", "city": "riyadh", "name_ar": "السليمانية", "name_en": "Sulaimaniyah", "branch_id": "ruh_olaya", "fee": 10, "travel_minutes": 18, "aliases": ["سليمانية", "السليمانيه", "sulaimaniyah", "sulaimania"]},
+  {"id": "wurud", "city": "riyadh", "name_ar": "الورود", "name_en": "Al Wurud", "branch_id": "ruh_olaya", "fee": 11, "travel_minutes": 20, "aliases": ["ورود", "wurud", "al wurud", "worood"]},
+  {"id": "muruj", "city": "riyadh", "name_ar": "المروج", "name_en": "Al Muruj", "branch_id": "ruh_olaya", "fee": 12, "travel_minutes": 22, "aliases": ["مروج", "muruj", "murooj"]},
+  {"id": "narjis", "city": "riyadh", "name_ar": "النرجس", "name_en": "An Narjis", "branch_id": "ruh_narjis", "fee": 9, "travel_minutes": 12, "aliases": ["نرجس", "narjis", "nargis"]},
+  {"id": "yasmin", "city": "riyadh", "name_ar": "الياسمين", "name_en": "Al Yasmin", "branch_id": "ruh_narjis", "fee": 11, "travel_minutes": 18, "aliases": ["ياسمين", "yasmin", "yasmeen"]},
+  {"id": "arid", "city": "riyadh", "name_ar": "العارض", "name_en": "Al Arid", "branch_id": "ruh_narjis", "fee": 13, "travel_minutes": 25, "aliases": ["عارض", "arid", "al arid"]},
+  {"id": "malqa", "city": "riyadh", "name_ar": "الملقا", "name_en": "Al Malqa", "branch_id": "ruh_malqa", "fee": 9, "travel_minutes": 12, "aliases": ["ملقا", "الملقى", "malqa"]},
+  {"id": "hittin", "city": "riyadh", "name_ar": "حطين", "name_en": "Hittin", "branch_id": "ruh_malqa", "fee": 12, "travel_minutes": 20, "aliases": ["hittin", "hitteen"]},
+  {"id": "sahafah", "city": "riyadh", "name_ar": "الصحافة", "name_en": "As Sahafah", "branch_id": "ruh_malqa", "fee": 14, "travel_minutes": 24, "aliases": ["صحافة", "الصحافه", "sahafa", "sahafah"]},
+  {"id": "rawdah", "city": "jeddah", "name_ar": "الروضة", "name_en": "Ar Rawdah", "branch_id": "jed_rawdah", "fee": 10, "travel_minutes": 12, "aliases": ["روضة", "rawdah", "rawda"]},
+  {"id": "zahra", "city": "jeddah", "name_ar": "الزهراء", "name_en": "Az Zahra", "branch_id": "jed_rawdah", "fee": 12, "travel_minutes": 18, "aliases": ["زهراء", "الزهرا", "zahra"]},
+  {"id": "salamah", "city": "jeddah", "name_ar": "السلامة", "name_en": "As Salamah", "branch_id": "jed_rawdah", "fee": 13, "travel_minutes": 20, "aliases": ["سلامة", "salama", "salamah"]},
+  {"id": "khalidiyah", "city": "jeddah", "name_ar": "الخالدية", "name_en": "Al Khalidiyah", "branch_id": "jed_rawdah", "fee": 15, "travel_minutes": 25, "aliases": ["خالدية", "khalidiya", "khalidiyah"]}
+]
