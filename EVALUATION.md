@@ -2,32 +2,37 @@
 
 The working pipeline runs **whisper-large-v3-turbo (local) + any OpenAI-compatible LLM + macOS Majed**, because
 it has to run on an 8 GB M1 with no API keys. The picks below are what I would build towards for Saudi phone
-orders. I have **not** run the three picks; the only measured numbers are my local Whisper runs, labeled as such.
+orders. I have **not** run the three picks; the only measured numbers are my local Whisper runs and the Gemini
+runs, labeled as such.
 
 ## Summary
 
 | Layer | Pick | License | Why in one line |
 |---|---|---|---|
-| STT | `CohereLabs/cohere-transcribe-arabic-07-2026` (2B) | Apache-2.0 (gated download) | Lowest average WER of open models on the Open Universal Arabic ASR leaderboard, best published SADA (Saudi) number |
-| LLM | `Qwen/Qwen3-30B-A3B-Instruct-2507` | Apache-2.0 | The Qwen3 family is the strongest open-weight family on HELM Arabic, has reliable native tool calling, and only 3B parameters are active per token |
+| STT | `IFM/Jais-ASR` (~5.7B, bf16 ~11.4 GB) | Apache-2.0 | Vendor-reported 22.85% WER / 8.37% CER on the Open Universal Arabic ASR leaderboard, 19 countries' dialects, keeps code-switched English in Latin script |
+| LLM | `Qwen/Qwen3.5-35B-A3B` (thinking off) | Apache-2.0 | Qwen is the strongest open-weight family on HELM Arabic, native tool calling, only ~3B parameters active per token |
 | TTS | `SWivid/Habibi-TTS`, SAU checkpoint (F5-TTS based) | CC-BY-NC-SA-4.0 (SAU); Apache-2.0 for MSA/EGY/IRQ/MAR/ALG | The only open TTS with a Saudi-dialect checkpoint and published multi-dialect evaluation |
 
-## STT: Cohere Transcribe Arabic (07-2026)
+## STT: Jais-ASR
 
-- **Model**: `CohereLabs/cohere-transcribe-arabic-07-2026`, 2B params, Conformer encoder with a light Transformer
-  decoder, BF16. Runs in `transformers>=5.4` and vLLM. Apache-2.0, gated on Hugging Face.
-- **Why it fits**: Saudi phone orders are short, dialectal and noisy. It reports the best Saudi (SADA) WER among
-  open models I could find, and a newer leaderboard average than Whisper.
-- **Evidence** (vendor-reported on the model card, leaderboard snapshot 2026-07-07): average WER 25.87 / CER 11.80
-  vs Whisper-large-v3 36.86; **SADA WER 37.47** / CER 23.53. The leaderboard paper itself found Whisper-large-v3 at
-  51.45% WER on SADA clean audio, behind a Conformer-CTC model (37.83%), so Conformer-style models doing better on
-  Saudi speech is consistent.
-  [model card](https://huggingface.co/CohereLabs/cohere-transcribe-arabic-07-2026) ·
-  [leaderboard paper, arXiv 2412.13788](https://arxiv.org/abs/2412.13788) ·
-  [leaderboard code](https://github.com/Natural-Language-Processing-Elm/open_universal_arabic_asr_leaderboard) ·
-  [Cohere release post](https://huggingface.co/blog/CohereLabs/cohere-transcribe-arabic-07-2026-release)
-- **Known weaknesses** (model card): weak on code-switched audio (أبي large meal), no timestamps, needs VAD. The model
-  card also says Cohere Transcribe 2.0 beats it on Arabic. I'd include 2.0 in the bake-off.
+- **Model**: `IFM/Jais-ASR`, released with Jais 3 (Oct 2026), built on Jais-3-4B, ~5.7B params (Hugging Face shows
+  6B), bf16 ~11.4 GB. Apache-2.0. Quantized variants (FP8) are in the Jais Speech collection.
+  [model card](https://huggingface.co/IFM/Jais-ASR)
+- **Why it fits**: Saudi phone orders are short, dialectal and code-switched. It covers MSA plus dialects of 19
+  countries, and with `code_switch=True` it keeps English spans in Latin script, which is the "أبي large meal" case
+  Whisper fails on (see measured errors below).
+- **Evidence** (vendor-reported on the model card): lowest macro-average in its comparison on the Open Universal
+  Arabic ASR leaderboard, **22.85% WER / 8.37% CER**, vs 25.87 / 11.80 for `cohere-transcribe-arabic-07-2026` and
+  36.86 WER for Whisper-large-v3. Caveat: its table does not include Cohere Transcribe 2, which Cohere reports at
+  20.00 WER on the same leaderboard. Both numbers are self-reported.
+- **Context, older pick**: Cohere Transcribe Arabic reported the best SADA (Saudi) number at release (WER 37.47 /
+  CER 23.53), and the leaderboard paper found Whisper-large-v3 at 51.45% on SADA clean audio
+  ([arXiv 2412.13788](https://arxiv.org/abs/2412.13788)). Cohere's own docs now say Transcribe 2 and Nano outperform it
+  on Arabic ([docs](https://docs.cohere.com/docs/transcribe-arabic)).
+- **Rankings depend on the dialect**: an independent production paper,
+  [Sada-ASR, arXiv 2611.19512](https://arxiv.org/abs/2611.19512), shows per-dialect margins that differ a lot (it wins
+  by 2.19 points on Saudi but loses on Lebanese). So the bake-off on our own Saudi calls decides, not leaderboard
+  averages.
 - **How I'd test it**
   - Data: the SADA test split (Saudi TV, many dialects) plus 300+ of our own 8 kHz call recordings: Najdi, Hijazi
     and Southern speakers, menu items, neighborhoods, Arabic and Western numbers, code-switching, kitchen/street noise.
@@ -37,18 +42,21 @@ orders. I have **not** run the three picks; the only measured numbers are my loc
     a 3 s utterance.
   - Edge cases: "مويتين" vs "ميتين" (two waters vs two hundred), حار/حار وسط, 6-digit IDs, very short answers
     (إيه، لا، بس), silence, barge-in.
-- **Alternative**: `openai/whisper-large-v3-turbo` (MIT), the model I run. It's easy to deploy everywhere (MLX,
-  faster-whisper, whisper.cpp) and takes a vocabulary prompt. Tradeoff: about 11 points worse average WER on the
-  leaderboard and much worse on Saudi audio.
+- **Alternative**: **Cohere Transcribe 2** (`cohere-transcribe-2.0`, 2B, Apache-2.0). It has word timestamps
+  (useful for barge-in and end-pointing) and is much faster (Cohere reports more than 8,700× real time). Tradeoff:
+  less public detail on Saudi dialect and code-switching. `openai/whisper-large-v3-turbo` (MIT), the model I run
+  locally, is the baseline: easy to deploy, but about 11–14 points worse average WER.
 - **Measured locally** (whisper-large-v3-turbo, mlx-whisper, M1 8 GB, `scripts/eval_stt.py samples/stt_eval`):
   **WER 18.5%, CER 10.8%, median 1.49 s** per utterance (10 utterances). These are synthetic MSA-accented Majed
   voices, not real callers. Errors were all on dialect and code-switching: "large meal" → "لورب ضميل",
   "برجر" → "بوردر", "مويتين" → "ميتين". These are exactly the cases the bake-off has to cover.
 
-## LLM: Qwen3-30B-A3B-Instruct-2507
+## LLM: Qwen3.5-35B-A3B
 
-- **Model**: `Qwen/Qwen3-30B-A3B-Instruct-2507`, MoE with 30B total and ~3B active parameters, Apache-2.0,
-  native OpenAI-style tool calling (vLLM/SGLang/Ollama). The agent code needs no changes: set `OPENAI_BASE_URL`.
+- **Model**: `Qwen/Qwen3.5-35B-A3B` (Feb 2026), MoE with 35B total and ~3B active parameters, Apache-2.0, native
+  tool calling (vLLM `--tool-call-parser qwen3_coder`). Thinking is on by default; I'd disable it for latency with
+  `chat_template_kwargs: {"enable_thinking": false}`. The agent code needs no changes: set `OPENAI_BASE_URL`.
+  [model card](https://huggingface.co/Qwen/Qwen3.5-35B-A3B)
 - **Why it fits**: in this design the LLM doesn't need menu knowledge. It needs (1) to understand Saudi dialect and
   code-switching, (2) accurate tool calls with the right `line_id` or `item_id`, and (3) short, natural Saudi replies.
   The small active parameter count keeps turn latency voice-friendly.
@@ -57,7 +65,8 @@ orders. I have **not** run the three picks; the only measured numbers are my loc
   SILMA) scored lower in HELM Arabic and HELM Arabic Enterprise.
   [HELM Arabic](https://crfm.stanford.edu/2025/12/18/helm-arabic.html) ·
   [HELM Arabic Enterprise](https://crfm.stanford.edu/2026/05/26/helm-arabic-enterprise.html).
-  Caveat: HELM tests knowledge and QA in MSA, not Saudi dialect or tool use, and the score is for the 235B sibling.
+  Caveat: HELM tests knowledge and QA in MSA, not Saudi dialect or tool use, and the score is for an older, larger
+  Qwen3 sibling, not Qwen3.5-35B-A3B.
   I found no public benchmark for Arabic tool calling, so the test below is the real evidence.
 - **How I'd test it**
   - Data: 200 recorded or transcribed Saudi order conversations, replayed turn by turn with expected tool calls and
@@ -75,8 +84,10 @@ orders. I have **not** run the three picks; the only measured numbers are my loc
   Arabic tone. Tradeoff: so far the agentic and dialect claims are mostly developer-reported, and [one independent
   write-up](https://magica.com/news/jais-3-open-models-arabic-agents) found Qwen ahead on the 7B-class agentic average. I'd run both through the same suite and decide on the
   numbers. Gemma 4 31B (top open multilingual model on HELM Arabic Enterprise, 0.738) is the third candidate.
-- **Hardware**: 4-bit fits in about 20 GB (one 24 GB L4/A10G); FP8 fits on one L40S/A100. It does not fit this 8 GB
-  M1, so locally I'd use `qwen2.5:3b` via Ollama only for smoke-testing the HTTP path.
+- **Hardware**: all 35B weights must be in memory even though only 3B are active: bf16 ~70 GB (one 80 GB A100/H100,
+  short context), FP8 ~35 GB (one L40S 48 GB or A100), 4-bit ~20 GB (one 24 GB L4/A10G). Per-token compute is that of
+  a 3B model, so decoding is fast. It does not fit this 8 GB M1; locally `qwen2.5:3b` via Ollama only smoke-tests the
+  HTTP path.
 
 ## TTS: Habibi-TTS (Saudi checkpoint)
 
@@ -109,6 +120,14 @@ orders. I have **not** run the three picks; the only measured numbers are my loc
 
 | Stage | Today (M1 8 GB, measured) | Target (GPU, picks above) |
 |---|---|---|
-| STT | 1.4–2.9 s per turn (Whisper turbo, MLX, whole file) | < 0.5 s (streaming, VAD end-pointing) |
-| LLM | depends on provider; not measured without keys | < 1.2 s p95 (3B-active MoE, ≤ 2 tool rounds typical) |
-| TTS | `say`, whole file (`python -m sawt voice` prints `tts_s` per turn) | < 0.3 s to first audio (streaming) |
+| STT | ≈1.6 s per turn, 3.3 s first turn (Whisper turbo, MLX, whole file) | < 0.5 s (streaming, VAD end-pointing) |
+| LLM | Gemini `gemini-3.8-flash` (low effort), LLM + tools per turn: median 4.6 s, p90 9.1 s, max 13.8 s (text); voice run mean 7.6 s, range 3.7–19.5 s | < 1.2 s p95 (3B-active MoE, ≤ 2 tool rounds typical) |
+| TTS | `say`, whole file: ≈1.4 s per turn (1.05–2.27 s) | < 0.3 s to first audio (streaming) |
+
+## With real GPU compute (next step)
+
+1. Serve `IFM/Jais-ASR`, `Qwen/Qwen3.5-35B-A3B` (thinking off) and Habibi-TTS SAU with vLLM on a GPU server
+   (e.g. one A100 80GB; FP8 weights leave room for all three).
+2. Point the existing `OPENAI_BASE_URL` (and `STT_BASE_URL` with `STT_PROVIDER=openai`) at it. No code change.
+3. Rerun `scripts/live_eval.py` (8 scenarios) and `scripts/eval_stt.py` on the same audio.
+4. Compare pass rate, guard corrections and per-stage latency against the Gemini + Whisper numbers above.

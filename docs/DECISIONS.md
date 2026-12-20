@@ -50,3 +50,4 @@
 - `search_menu` results include `must_ask` choices so the model can ask without an extra `get_item_details` round.
 - Plain-text replies: markdown characters are stripped in `speakable()` before TTS (Gemini wrote **bold** order IDs).
 - Demo sample turn 2 says "وجبة" instead of "large meal": Whisper turns the synthetic voice's "large meal" into noise; code-switching stays covered by text scenario S6 and the STT eval clip.
+- EVALUATION picks switched to Jais-ASR (STT) and Qwen3.5-35B-A3B (LLM); Cohere Transcribe 2 and Jais 3 as alternatives; all vendor numbers labeled self-reported.

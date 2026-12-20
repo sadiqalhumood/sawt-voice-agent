@@ -73,7 +73,8 @@ F4-no-offer-without-family-meal          pass  pass  same
 v2: 8/8 pass, 0 regressed -> PROMOTE
 ```
 
-The product version of this report is the wireframe below:
+The product version of this report is the wireframe below. All numbers in it (212 conversations, 98.9%, 2.1 s,
+judge scores, etc.) are **illustrative mock-up values**, not measured results:
 
 ```
 ┌─ Release: agent v2 "family add-on"  vs  v1 (prod) ───────────────────────────── [Approve] [Reject] ─┐
