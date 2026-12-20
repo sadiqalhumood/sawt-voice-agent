@@ -24,7 +24,7 @@ The menu CSV is at `data/menu.csv`. `data/branches.json` and `data/zones.json` a
 ## Run
 
 ```bash
-pytest -q                                         # 61 tests, no network, no models
+pytest -q                                         # 63 tests, no network, no models
 
 # No API keys needed:
 python scripts/demo_scripted.py                   # one full order through the real agent loop; LLM decisions scripted
@@ -32,6 +32,7 @@ python scripts/make_sample_audio.py               # (re)generate samples/ with m
 python scripts/demo_scripted.py --audio-in samples/demo --tts out/demo   # audio in -> Whisper -> tools -> Majed audio out
 python scripts/eval_stt.py samples/stt_eval       # WER/CER + latency of the local STT
 python scripts/compare_configs.py configs/agent.v1.json configs/agent.v2.json   # release diff for the add-on
+python scripts/tts_samples.py --voices Kore,Charon,Achird --check   # needs a Gemini key: voice samples in out/tts_samples/
 python scripts/live_eval.py --out evals/live_gemini   # needs an LLM: 8 scripted Saudi scenarios, auto-checked final state
 
 # With an LLM (copy .env.example to .env and set OPENAI_API_KEY, or use a local Ollama model):
@@ -55,7 +56,8 @@ fee, ETA, basket with prices, total, quote, order ID, and the tool calls made.
 | `STT_PROVIDER` | `auto` | `auto` (mlx-whisper on Apple Silicon, else faster-whisper), `mlx`, `faster-whisper`, `openai` |
 | `STT_MODEL` | per provider | e.g. `mlx-community/whisper-large-v3-turbo`, `gpt-4o-transcribe`, `whisper-1` |
 | `STT_BASE_URL`, `STT_API_KEY` | LLM values | separate endpoint/key for `STT_PROVIDER=openai` |
-| `TTS_PROVIDER` | `say` | `say` (offline macOS voice), `openai`, `elevenlabs` |
+| `TTS_PROVIDER` | `gemini` if a Gemini key is set, else `say` | `gemini`, `say` (offline macOS voice; also the fallback on any Gemini TTS error), `openai`, `elevenlabs` |
+| `GEMINI_TTS_MODEL`, `GEMINI_TTS_VOICE` | `gemini-3.1-flash-tts-preview` / `Charon` | Gemini native TTS model and prebuilt voice (`GEMINI_TTS_STYLE` overrides the style prompt) |
 | `TTS_VOICE`, `TTS_MODEL` | `Majed` / per provider | voice and model |
 | `TTS_API_KEY`, `TTS_BASE_URL` | OpenAI values | separate endpoint/key for `TTS_PROVIDER=openai` |
 | `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID` | none | for `TTS_PROVIDER=elevenlabs` |

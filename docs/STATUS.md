@@ -2,7 +2,7 @@
 
 ## Works and verified on this Mac (M1, 8 GB, no API keys)
 
-- `pytest -q`: **61 passed**. Covers the 5 required situations, duplicate confirm (same ID, one stored order),
+- `pytest -q`: **63 passed**. Covers the 5 required situations, duplicate confirm (same ID, one stored order),
   option validation, price math on all 1,728 CSV rows, Arabic number words, dialect search, the agent loop with a
   FakeLLM (bad JSON, unknown tool, schema violation, timeout → fallback with rollback, duplicate call ignored,
   5-round cap, invented-number and false-confirmation guards), short read-back, voice-loop plumbing, and the
@@ -61,6 +61,8 @@
   so the order has 3 shawarma instead of 2. The agent read back 3 and the scripted caller confirmed. The read-back is
   the safety net; a real caller would correct it. An earlier voice run, with "large meal" mis-heard, correctly ended
   with **no** order: the agent kept asking "ساندويتش ولا وجبة؟" because the guard blocked it from choosing.
+- TTS switched to Gemini `gemini-3.1-flash-tts-preview` (default voice Charon; samples in `out/tts_samples/`): 6.1–6.8 s
+  per call vs ≈1.4 s for Majed; Whisper round-trip of all 3 voices was exact. Falls back to `say` on any error.
 - Baseline with local qwen2.5:3b (`evals/live_ollama_qwen2.5-3b/`, before these fixes): 0/8.
 
 ## Not tested (needs keys or other hardware)

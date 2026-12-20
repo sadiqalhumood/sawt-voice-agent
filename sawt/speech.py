@@ -1,7 +1,7 @@
 """Speech adapters chosen by env vars, and the voice session loop.
 
 STT_PROVIDER: auto (default: local mlx-whisper on Apple Silicon, else faster-whisper) | mlx | faster-whisper | openai
-TTS_PROVIDER: say (default, offline macOS voice Majed) | openai | elevenlabs
+TTS_PROVIDER: gemini (default when a Gemini key is set) | say (offline macOS voice Majed) | openai | elevenlabs
 """
 from __future__ import annotations
 
@@ -166,9 +166,75 @@ class ElevenLabsTTS:
         return out
 
 
+GEMINI_API = "https://generativelanguage.googleapis.com/v1beta"
+# Style prompt prefix (GEMINI_TTS_STYLE overrides; empty disables). systemInstruction is rejected (400) by the TTS
+# models, and some models read a prefix aloud, so it is only kept where a round-trip STT check shows it is silent.
+GEMINI_TTS_STYLE = "Say in a warm, friendly, clear Saudi Arabic accent, like a restaurant agent on the phone: "
+
+
+def gemini_key() -> str | None:
+    """GEMINI_API_KEY, or the LLM key when the LLM base URL is Gemini's (same key works for TTS)."""
+    if os.environ.get("GEMINI_API_KEY"):
+        return os.environ["GEMINI_API_KEY"]
+    if "generativelanguage.googleapis.com" in os.environ.get("OPENAI_BASE_URL", ""):
+        return os.environ.get("OPENAI_API_KEY") or None
+    return None
+
+
+def pcm16_to_wav(pcm: bytes, out: Path, rate: int = 24000) -> Path:
+    import wave
+    with wave.open(str(out), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(rate)
+        w.writeframes(pcm)
+    return out
+
+
+class GeminiTTS:
+    """Gemini native TTS (generateContent, AUDIO modality). Returns raw 24 kHz 16-bit mono PCM, wrapped to WAV.
+    Any error falls back to macOS `say` with a one-line warning, so a call never goes silent."""
+
+    def __init__(self, voice: str | None = None, model: str | None = None, fallback=None):
+        self.key = gemini_key()
+        if not self.key:
+            raise RuntimeError("TTS_PROVIDER=gemini needs GEMINI_API_KEY (or a Gemini OPENAI_BASE_URL + key)")
+        self.model = model or os.environ.get("GEMINI_TTS_MODEL") or "gemini-3.1-flash-tts-preview"
+        self.voice = voice or os.environ.get("GEMINI_TTS_VOICE") or "Charon"
+        self.name = f"gemini:{self.model}:{self.voice}"
+        self._fallback = fallback
+        self.latencies: list[float] = []  # seconds per synthesize() call
+
+    def _request(self, text: str) -> bytes:
+        import base64
+        style = os.environ.get("GEMINI_TTS_STYLE", GEMINI_TTS_STYLE)
+        body = {"contents": [{"parts": [{"text": f"{style}{text}" if style else text}]}],
+                "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {
+                    "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": self.voice}}}}}
+        req = urllib.request.Request(f"{GEMINI_API}/models/{self.model}:generateContent",
+                                     data=json.dumps(body).encode(),
+                                     headers={"x-goog-api-key": self.key, "Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            data = json.loads(r.read())
+        return base64.b64decode(data["candidates"][0]["content"]["parts"][0]["inlineData"]["data"])
+
+    def synthesize(self, text: str, out_stem: Path) -> Path:
+        import sys
+        t0 = time.perf_counter()
+        try:
+            out = pcm16_to_wav(self._request(speakable(text)), Path(out_stem).with_suffix(".wav"))
+        except Exception as e:  # noqa: BLE001  (network, quota, bad payload: never lose the reply)
+            code = getattr(e, "code", "") or type(e).__name__
+            print(f"warning: Gemini TTS failed ({code}); falling back to say", file=sys.stderr)
+            self._fallback = self._fallback or SayTTS()
+            out = self._fallback.synthesize(text, out_stem)
+        self.latencies.append(time.perf_counter() - t0)
+        return out
+
+
 def make_tts():
-    choice = os.environ.get("TTS_PROVIDER", "say").lower()
-    return {"say": SayTTS, "openai": OpenAITTS, "elevenlabs": ElevenLabsTTS}[choice]()
+    choice = os.environ.get("TTS_PROVIDER", "").lower() or ("gemini" if gemini_key() else "say")
+    return {"say": SayTTS, "openai": OpenAITTS, "elevenlabs": ElevenLabsTTS, "gemini": GeminiTTS}[choice]()
 
 
 # ---------------------------------------------------------------- voice session
