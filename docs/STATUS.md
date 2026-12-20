@@ -1,6 +1,6 @@
 # Status (updated 2026-12-19, after live Gemini runs)
 
-## Works and verified on this Mac (M1, 8 GB, no API keys)
+## Works and verified on this Mac (M1, 8 GB; these items need no hosted keys)
 
 - `pytest -q`: **63 passed**. Covers the 5 required situations, duplicate confirm (same ID, one stored order),
   option validation, price math on all 1,728 CSV rows, Arabic number words, dialect search, the agent loop with a
@@ -8,7 +8,7 @@
   5-round cap, invented-number and false-confirmation guards), short read-back, voice-loop plumbing, and the
   family add-on flag.
 - `python scripts/demo_scripted.py --audio-in samples/demo --tts out/demo`: a full 8-turn order from audio in to
-  audio out. Real Whisper STT, real tools and state, real Majed TTS; only the LLM decisions are scripted.
+  audio out. Real Whisper STT, real tools and state, real TTS (Majed without a key; Gemini TTS when a Gemini key is set); only the LLM decisions are scripted.
   Shows branch change, a flagged item, a quantity correction after the total, the duplicate confirm being ignored,
   and a 6-digit order ID.
 - Local STT: whisper-large-v3-turbo via mlx-whisper on synthetic Saudi phrases: **WER 18.5%, CER 10.8%, median
@@ -62,7 +62,7 @@
   the safety net; a real caller would correct it. An earlier voice run, with "large meal" mis-heard, correctly ended
   with **no** order: the agent kept asking "ساندويتش ولا وجبة؟" because the guard blocked it from choosing.
 - TTS switched to Gemini `gemini-3.1-flash-tts-preview` (default voice Charon; samples in `out/tts_samples/`): 6.1–6.8 s
-  per call vs ≈1.4 s for Majed; Whisper round-trip of all 3 voices was exact. Falls back to `say` on any error.
+  per reply (about 4.5–11 s, non-streamed) vs ≈1.4 s for Majed; Whisper round-trip of all 3 voices was exact. Falls back to `say` on any error.
 - Baseline with local qwen2.5:3b (`evals/live_ollama_qwen2.5-3b/`, before these fixes): 0/8.
 
 ## Not tested (needs keys or other hardware)
@@ -70,7 +70,7 @@
 - Other hosted LLMs (OpenAI / Groq / OpenRouter): same code path as Gemini, not run.
 - `STT_PROVIDER=openai` (multipart upload), `TTS_PROVIDER=openai`, `TTS_PROVIDER=elevenlabs`: written, never run.
 - `faster-whisper` (non-Apple machines): written, never run.
-- Real human Saudi speech: all audio so far is the synthetic Majed voice.
+- Real human Saudi speech: all test audio in `samples/demo` and `samples/stt_eval` is the synthetic Majed voice.
 
 ## Commands for tomorrow
 
@@ -101,8 +101,8 @@ If the first hosted-model run shows problems, check `out/voice/transcript.json` 
    step, branch selection, fee/ETA change when you switch area, the flagged item, a basket edit after the total,
    the new quote, the order ID read digit by digit. If no key, use the scripted audio demo and say the LLM is
    scripted. Then 1 min on DESIGN.md: the derived state, the quote hash, the number guard.
-2. **Models (≈3 min)**: EVALUATION.md table. Cohere Transcribe Arabic (SADA 37.47 vs Whisper), Qwen3-30B-A3B
-   (HELM Arabic, 3B active), Habibi-TTS SAU (license caveat). Show the measured Whisper numbers and the failure
+2. **Models (≈3 min)**: EVALUATION.md table. Jais-ASR (22.85% leaderboard WER, vendor-reported; Cohere
+   Transcribe 2 as the alternative), Qwen3.5-35B-A3B (HELM Arabic, 3B active), Habibi-TTS SAU (license caveat). Show the measured Whisper numbers and the failure
    cases ("large meal" → "لورب ضميل", مويتين → ميتين) as the reason for the bake-off.
 3. **Product (≈3 min)**: PRODUCT.md flow and wireframe, then run `python scripts/compare_configs.py` live and show
    `configs/agent.v2.json` and the `offers_made` guarantee.

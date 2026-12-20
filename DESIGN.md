@@ -136,10 +136,10 @@ call; it does not grow with the length of the call.
 - `scripts/live_eval.py`: **8/8 scenarios pass** (5 required situations + complaint + code-switching + Arabic
   digits), 0 fallbacks, 1 guard correction. Results in `evals/live_gemini/`.
 - LLM + tools time per text turn: median 4.6 s, p90 9.1 s, max 13.8 s (sequential tool rounds).
-- Voice (`samples/demo`, local Whisper + Majed on an M1): STT ≈1.6 s, LLM 3.7–19.5 s (mean 7.6 s), TTS ≈1.4 s, total
+- Voice run before the TTS switch (`samples/demo`, local Whisper + Majed on an M1): STT ≈1.6 s, LLM 3.7–19.5 s (mean 7.6 s), TTS ≈1.4 s, total
   median 8.9 s per turn. Correct for a demo, too slow for a phone call. Streaming and fewer tool rounds are the fix.
-- TTS is now Gemini `gemini-3.1-flash-tts-preview` (voice Charon, Saudi style prompt, `say` fallback): 6.1–6.8 s per
-  call, non-streaming, vs ≈1.4 s for Majed. Much better voice, but adds ~5 s per turn until streamed.
+- TTS is now Gemini `gemini-3.1-flash-tts-preview` (voice Charon, Saudi style prompt, `say` fallback): about 4.5–11 s per
+  reply, non-streaming, vs ≈1.4 s for Majed. Much better voice, but adds ~5 s per turn until streamed.
 
 ## What I'd improve before real customers
 

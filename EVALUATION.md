@@ -1,7 +1,8 @@
 # Arabic model evaluation (open-source / open-weight)
 
-The working pipeline runs **whisper-large-v3-turbo (local) + any OpenAI-compatible LLM + macOS Majed**, because
-it has to run on an 8 GB M1 with no API keys. The picks below are what I would build towards for Saudi phone
+The working pipeline runs **whisper-large-v3-turbo (local, open-source) + Gemini 3.8 Flash (hosted LLM) + Gemini TTS
+(`gemini-3.1-flash-tts-preview`, voice Charon)**, with macOS `say -v Majed` as the offline TTS fallback. I chose it
+to fit an 8 GB M1 and a weekend. The picks below are what I would build towards for Saudi phone
 orders. I have **not** run the three picks; the only measured numbers are my local Whisper runs and the Gemini
 runs, labeled as such.
 
@@ -122,7 +123,7 @@ runs, labeled as such.
 |---|---|---|
 | STT | ≈1.6 s per turn, 3.3 s first turn (Whisper turbo, MLX, whole file) | < 0.5 s (streaming, VAD end-pointing) |
 | LLM | Gemini `gemini-3.8-flash` (low effort), LLM + tools per turn: median 4.6 s, p90 9.1 s, max 13.8 s (text); voice run mean 7.6 s, range 3.7–19.5 s | < 1.2 s p95 (3B-active MoE, ≤ 2 tool rounds typical) |
-| TTS | `say`, whole file: ≈1.4 s per turn (1.05–2.27 s) | < 0.3 s to first audio (streaming) |
+| TTS | Gemini TTS, non-streamed: about 4.5–11 s per reply; Majed fallback (`say`) ≈1.4 s | < 0.3 s to first audio (streaming) |
 
 ## With real GPU compute (next step)
 
